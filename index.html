@@ -1,0 +1,575 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chiikawa × MBTI Personality Test</title>
+<meta name="description" content="Take a 20-question, unofficial Chiikawa MBTI fan quiz, explore all 16 personality types, and learn what the four MBTI preferences mean.">
+<meta name="theme-color" content="#EEF2F8">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chiikawa × MBTI Personality Test">
+<meta property="og:description" content="Find your MBTI-inspired Chiikawa character match and explore all 16 types. An unofficial fan interpretation."><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+/* Layout: one centered column. Tabs on top (Test / All 16 types / Characters). The test is one question per screen with two large answers.
+   The result opens with a band tinted in the matched character's own colour, then confidence, axis bars and alternatives. */
+:root{
+  --bg:#EEF2F8; --surface:#FFFFFF; --surface-2:#F4F6FB;
+  --fg:#1B2433; --muted:#566277; --line:#D6DDE9; --line-strong:#C3CCDB;
+  --accent:#C93550; --accent-ink:#FFFFFF; --accent-soft:#FBE3E8; --focus:#2F5BD3;
+  --font-display:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',system-ui,sans-serif;
+  --font-body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'DM Mono',ui-monospace,Menlo,Consolas,monospace;
+  /* Character colour pairs (background / ink). Same in both themes because each pair is used together. */
+  --chiikawa-bg:#FFD3DF;  --chiikawa-fg:#8A2848;
+  --hachiware-bg:#CFE4FF; --hachiware-fg:#1F4B85;
+  --usagi-bg:#FFF0A8;     --usagi-fg:#6A5200;
+  --rakko-bg:#CBE9E4;     --rakko-fg:#1E5550;
+  --furuhonya-bg:#FFD6C9; --furuhonya-fg:#8A3320;
+  --shisa-bg:#D6EDC4;     --shisa-fg:#34591F;
+  --momonga-bg:#E4DAFB;   --momonga-fg:#4D3590;
+  --kurimanju-bg:#EAD8C0; --kurimanju-fg:#5C3D1A;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131925; --surface:#1B2333; --surface-2:#222C40;
+    --fg:#E8EEF9; --muted:#9BA8BF; --line:#2D3850; --line-strong:#3E4B69;
+    --accent:#FF7A90; --accent-ink:#2A0C14; --accent-soft:#3A2230; --focus:#8FB0FF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131925; --surface:#1B2333; --surface-2:#222C40;
+  --fg:#E8EEF9; --muted:#9BA8BF; --line:#2D3850; --line-strong:#3E4B69;
+  --accent:#FF7A90; --accent-ink:#2A0C14; --accent-soft:#3A2230; --focus:#8FB0FF;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+.shell{max-width:780px;margin:0 auto;padding-block:20px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header + tabs */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-family:var(--font-display);font-weight:900;font-size:19px}
+.brand-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--chiikawa-bg);color:var(--chiikawa-fg);font-size:17px}
+.brand b{color:var(--accent);font-weight:900}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500;font-size:14px;border:1px solid transparent}
+.tabs a:hover{color:var(--fg);background:var(--surface)}
+.tabs a[aria-current="page"]{background:var(--surface);color:var(--fg);border-color:var(--line);font-weight:700}
+
+h1,h2,h3{font-family:var(--font-display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6.5vw,42px);font-weight:900}
+h2{font-size:clamp(21px,4.5vw,26px);font-weight:900}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+.lede{color:var(--muted);max-width:60ch}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.mono{font-family:var(--font-mono)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.stack-lg{display:flex;flex-direction:column;gap:28px}
+
+/* buttons */
+.btn{appearance:none;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:12px 24px;font-weight:700;font-size:16px;cursor:pointer}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line-strong)}
+.btn.ghost:hover{border-color:var(--fg);filter:none}
+.btn[disabled]{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-size:14px;color:var(--muted);min-height:1.4em}
+.copybox{width:100%;max-width:420px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);color:var(--fg);font:inherit;font-size:14px}
+
+/* badges (kana disc, not a drawing of the character) */
+.badge{--s:44px;width:var(--s);height:var(--s);flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:calc(var(--s)*.46);background:var(--bg-c);color:var(--fg-c);line-height:1}
+.badge.lg{--s:76px}
+.badge.sm{--s:30px}
+.b-chiikawa{--bg-c:var(--chiikawa-bg);--fg-c:var(--chiikawa-fg)}
+.b-hachiware{--bg-c:var(--hachiware-bg);--fg-c:var(--hachiware-fg)}
+.b-usagi{--bg-c:var(--usagi-bg);--fg-c:var(--usagi-fg)}
+.b-rakko{--bg-c:var(--rakko-bg);--fg-c:var(--rakko-fg)}
+.b-furuhonya{--bg-c:var(--furuhonya-bg);--fg-c:var(--furuhonya-fg)}
+.b-shisa{--bg-c:var(--shisa-bg);--fg-c:var(--shisa-fg)}
+.b-momonga{--bg-c:var(--momonga-bg);--fg-c:var(--momonga-fg)}
+.b-kurimanju{--bg-c:var(--kurimanju-bg);--fg-c:var(--kurimanju-fg)}
+
+/* confidence meter */
+.meter{display:inline-flex;gap:4px;vertical-align:middle}
+.meter i{width:18px;height:6px;border-radius:3px;background:var(--line-strong)}
+.meter i.on{background:var(--accent)}
+.conf{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
+
+/* start screen */
+.hero{display:flex;flex-direction:column;gap:14px;padding:8px 0 4px}
+.picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (min-width:560px){.picker{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.picker button{padding:9px 0;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);cursor:pointer;font-family:var(--font-mono);font-weight:500;font-size:14px}
+.picker button:hover{border-color:var(--accent)}
+.last{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.last .grow{flex:1;min-width:160px}
+
+/* quiz */
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--muted);margin-bottom:10px}
+.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:22px}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+.qtext{font-family:var(--font-display);font-weight:700;font-size:clamp(20px,4.6vw,26px);line-height:1.3;text-wrap:balance;margin-bottom:20px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;padding:16px 18px;border-radius:16px;border:2px solid var(--line);background:var(--surface);cursor:pointer;min-width:0}
+.opt:hover{border-color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt .key{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);font-family:var(--font-mono);font-size:13px;font-weight:500}
+.opt span.t{flex:1;min-width:0;overflow-wrap:anywhere}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:13px;color:var(--muted);gap:12px;flex-wrap:wrap}
+.linkbtn{appearance:none;background:none;border:0;padding:6px 0;color:var(--fg);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-weight:500}
+.linkbtn[disabled]{opacity:.35;cursor:default;text-decoration:none}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.rise{animation:rise .22s ease both}
+@media (prefers-reduced-motion:reduce){.rise{animation:none}.progress i{transition:none}}
+
+/* result */
+.res{padding:0;overflow:hidden}
+.res-hero{background:var(--bg-c);color:var(--fg-c);padding:26px 24px 28px;display:flex;flex-direction:column;gap:14px}
+.res-hero .badge{background:rgba(255,255,255,.72);color:var(--fg-c)}
+.res-id{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.res-type{font-family:var(--font-mono);font-weight:500;font-size:clamp(28px,8vw,40px);letter-spacing:.06em;line-height:1}
+.res-nick{font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.res-name{font-family:var(--font-display);font-weight:900;font-size:clamp(30px,8vw,46px);line-height:1.05}
+.res-jp{font-family:var(--font-display);font-size:16px;font-weight:700;opacity:.8}
+.res-blurb{max-width:58ch;font-size:16px}
+.res-body{padding:24px;display:flex;flex-direction:column;gap:24px}
+.sect{display:flex;flex-direction:column;gap:10px}
+.axis{display:flex;flex-direction:column;gap:6px}
+.axis-head{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
+.axis-head .win{color:var(--fg);font-weight:700}
+.axis-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line-strong)}
+.axis-bar i.l{background:var(--line-strong)}
+.axis-bar i.r{flex:1;background:var(--line-strong)}
+.axis-bar i.w{background:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-strong);font-size:14px;background:var(--surface-2)}
+.chip.mono{font-family:var(--font-mono);font-size:13px}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);font-weight:700}
+.chip.char{padding:4px 12px 4px 4px}
+.note{font-size:14px;color:var(--muted);max-width:62ch}
+.warn{font-size:14px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);max-width:64ch}
+
+/* all 16 types */
+.group{display:flex;flex-direction:column;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tcard{display:flex;flex-direction:column;gap:12px;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);cursor:pointer;min-width:0;width:100%}
+.tcard:hover{border-color:var(--accent)}
+.tcard.me{border:2px solid var(--accent);padding:15px}
+.tcard .hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.tcard .ty{font-family:var(--font-mono);font-weight:500;font-size:20px;letter-spacing:.04em}
+.tcard .nk{font-size:13px;color:var(--muted)}
+.tcard .who{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:17px}
+.tcard .alt{font-size:13px;color:var(--muted)}
+.tcard .you{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+
+
+/* MBTI guide */
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.guide-card{display:flex;flex-direction:column;gap:8px}
+.guide-card .letters{font-family:var(--font-mono);font-size:22px;font-weight:500;color:var(--accent)}
+.guide-section{display:flex;flex-direction:column;gap:12px}
+.guide-callout{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.guide-table{width:100%;border-collapse:collapse;font-size:14px}
+.guide-table th,.guide-table td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}
+.guide-table th{color:var(--muted);font-weight:700}
+
+/* characters */
+.ccard{display:flex;flex-direction:column;gap:14px}
+.chead{display:flex;align-items:center;gap:14px}
+.chead .jp{font-size:14px;color:var(--muted);font-family:var(--font-display);font-weight:500}
+.hard li{margin-bottom:8px}
+.hard ul{margin:0;padding-left:20px}
+.foot{margin-top:36px;font-size:13px;color:var(--muted);max-width:70ch}
+</style>
+
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="#test"><span class="brand-mark" aria-hidden="true">ち</span><span>Chiikawa <b>×</b> MBTI</span></a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#test" data-view="test">Test</a>
+      <a href="#types" data-view="types">All 16 types</a>
+      <a href="#characters" data-view="characters">Characters</a>
+      <a href="#mbti-guide" data-view="mbti-guide">Understanding MBTI</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-test">
+      <div id="screen-start" class="stack-lg">
+        <div class="hero">
+          <p class="eyebrow">20 questions · about 3 minutes</p>
+          <h1>Which Chiikawa character matches your personality?</h1>
+          <p class="lede">Answer 20 everyday either/or questions. You get your MBTI type, then the character it maps to, with how confident that match is and who comes second.</p>
+          <div class="row"><button class="btn" id="btn-start" type="button">Start the test</button></div>
+        </div>
+        <div id="last-result" hidden></div>
+        <div class="card stack">
+          <h3>Already know your type?</h3>
+          <p class="note">Tap it to see its character match without taking the test.</p>
+          <div class="picker" id="picker"></div>
+        </div>
+      </div>
+
+      <div id="screen-quiz" hidden>
+        <div class="qtop"><span id="q-count">Question 1 of 20</span><span id="q-axis" class="mono"></span></div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="q-progress"><i style="width:0%"></i></div>
+        <div id="q-card" class="rise">
+          <p class="qtext" id="q-text"></p>
+          <div class="opts" id="q-opts"></div>
+        </div>
+        <div class="qfoot">
+          <button class="linkbtn" id="btn-back" type="button">Back</button>
+          <span>Keys: 1 or A, 2 or B, left arrow to go back</span>
+        </div>
+      </div>
+
+      <div id="screen-result" hidden></div>
+    </section>
+
+    <section id="view-types" hidden></section>
+    <section id="view-characters" hidden></section>
+    <section id="view-mbti-guide" hidden></section>
+  </main>
+
+  <p class="foot">Unofficial fan interpretations, built from the characters' official descriptions, Personality Database votes and Japanese fan MBTI analyses. These are not MBTI types confirmed by Nagano, and this page is not affiliated with the official Chiikawa brand. The badges are plain initials, not drawings of the characters.</p>
+</div>
+
+<script>
+/* LOGIC START */
+const AXES = [['E','I'],['S','N'],['T','F'],['J','P']];
+const POLE_NAME = {E:'Extraversion',I:'Introversion',S:'Sensing',N:'Intuition',T:'Thinking',F:'Feeling',J:'Judging',P:'Perceiving'};
+const AXIS_LABEL = ['Energy','Information','Decisions','Lifestyle'];
+
+/* Interleaved so the four dimensions rotate: EI, SN, TF, JP, repeat. Five questions per dimension, so no ties. */
+const QUESTIONS = [
+  {axis:0,a:{pole:'E',text:'Text a few friends and go out somewhere.'},b:{pole:'I',text:'Head home for a quiet evening to yourself.'},text:'You finish your day with energy to spare. What sounds better?'},
+  {axis:1,a:{pole:'S',text:'Clear steps and concrete examples.'},b:{pole:'N',text:'The big idea first, then the details.'},text:'When you learn something new, you prefer'},
+  {axis:2,a:{pole:'T',text:'Point out what went wrong and how to fix it.'},b:{pole:'F',text:'Reassure them and check how they are feeling.'},text:'A friend made a mistake and asks for your advice. You first'},
+  {axis:3,a:{pole:'J',text:'Plan the schedule and book things ahead.'},b:{pole:'P',text:'Pick a direction and see what happens.'},text:'Before a trip, you usually'},
+  {axis:0,a:{pole:'E',text:'Wander over and talk to new people.'},b:{pole:'I',text:'Stay close to the one person you know.'},text:'At a party where you only know one person, you'},
+  {axis:1,a:{pole:'S',text:'The specific facts of what happened.'},b:{pole:'N',text:'The pattern or what it might mean overall.'},text:'When a friend describes a problem, you tend to notice'},
+  {axis:2,a:{pole:'T',text:'Logic and consistency.'},b:{pole:'F',text:'How it affects the people involved.'},text:'On a tough decision, you weigh most'},
+  {axis:3,a:{pole:'J',text:'Arranged, with a place for everything.'},b:{pole:'P',text:'A creative mess that works for you.'},text:'Your desk or room is usually'},
+  {axis:0,a:{pole:'E',text:'Tell people right away.'},b:{pole:'I',text:'Keep it to yourself for a while and enjoy it first.'},text:'Something exciting happens to you. You'},
+  {axis:1,a:{pole:'S',text:'What has worked before.'},b:{pole:'N',text:'A hunch about what could work.'},text:'You trust more'},
+  {axis:2,a:{pole:'T',text:'Fair and competent.'},b:{pole:'F',text:'Kind and understanding.'},text:'You would rather be seen as'},
+  {axis:3,a:{pole:'J',text:'Finish early so you can relax.'},b:{pole:'P',text:'Work best with a last-minute rush.'},text:'With a deadline, you'},
+  {axis:0,a:{pole:'E',text:'Talking it through out loud with someone.'},b:{pole:'I',text:'Thinking alone, in your head or on paper.'},text:'You think best by'},
+  {axis:1,a:{pole:'S',text:'Realistic details.'},b:{pole:'N',text:'Imaginative what-ifs.'},text:'In a story or conversation, you enjoy'},
+  {axis:2,a:{pole:'T',text:'Illogical points.'},b:{pole:'F',text:'Hurt feelings or a harsh tone.'},text:'In an argument, you are more bothered by'},
+  {axis:3,a:{pole:'J',text:'Stressful. You prefer things settled.'},b:{pole:'P',text:'Fun. You adapt easily.'},text:'A plan changes at the last minute. It feels'},
+  {axis:0,a:{pole:'E',text:'A bit empty unless someone is around.'},b:{pole:'I',text:'Like a treat.'},text:'A free Saturday with no plans sounds'},
+  {axis:1,a:{pole:'S',text:'Practical and down to earth.'},b:{pole:'N',text:'Curious about abstract ideas.'},text:'You would call yourself more'},
+  {axis:2,a:{pole:'T',text:'Help them solve it.'},b:{pole:'F',text:'Sit with them and listen.'},text:'Someone is upset over a small thing. Your instinct is to'},
+  {axis:3,a:{pole:'J',text:'Decide and move on.'},b:{pole:'P',text:'Keep your options open as long as possible.'},text:'You like to'}
+];
+
+const CHARS = {
+  chiikawa:{name:'Chiikawa',jp:'ちいかわ',kana:'ち',fan:['INFP','ISFP'],note:'Both types are supported by fan interpretations.',blurb:'Sensitive, gentle, emotionally expressive and compassionate. Often fearful but finds courage when protecting loved ones.'},
+  hachiware:{name:'Hachiware',jp:'ハチワレ',kana:'ハ',fan:['ESFJ','ENFP','ENFJ'],note:'All three are supported by fan interpretations.',blurb:'Sociable, optimistic, curious, encouraging and generous. Brings people together and sees possibilities even in difficult situations.'},
+  usagi:{name:'Usagi',jp:'うさぎ',kana:'う',fan:['ESTP','ENTP'],note:'ESTP is the more widely supported interpretation.',blurb:'Fearless, unpredictable, independent, resourceful and spontaneous. Surprisingly clever despite chaotic behaviour.'},
+  rakko:{name:'Rakko',jp:'ラッコ',kana:'ラ',fan:['ISTJ','ENTJ','INTJ'],note:'INTJ is a weaker, interpretive overlap.',blurb:"Competent, disciplined, independent and focused on mastery. A respected leader with a caring side that isn't immediately visible."},
+  furuhonya:{name:'Furuhonya',jp:'古本屋 / Kani',kana:'古',fan:['INFJ','INFP','ISFJ'],note:'INFP and ISFJ are also common fan interpretations; INFJ is a plausible alternative.',blurb:'Reserved, thoughtful, considerate and fond of literature. Values meaningful relationships and accepts others despite their imperfections.'},
+  shisa:{name:'Shisa',jp:'シーサー',kana:'シ',fan:['ISFJ','ESTJ','ISTJ'],note:"ESTJ represents the achievement-oriented side, rather than Shisa's overall personality.",blurb:'Hardworking, responsible, respectful and persistent. Values qualifications, learning, commitment and accomplishing goals.'},
+  momonga:{name:'Momonga',jp:'モモンガ',kana:'モ',fan:['ENTP','ESFP','ESTJ'],note:'ENTP and ESFP have stronger fan support.',blurb:'Mischievous, expressive, attention-seeking, assertive and skilled at getting what they want through improvisation.'},
+  kurimanju:{name:'Kurimanju',jp:'くりまんじゅう',kana:'く',fan:['ISTP','INTP'],note:'INTP is a weaker overlap based on independence and reserved thinking.',blurb:'Relaxed, independent, observant, practical and quietly caring. Enjoys personal freedom and does not need constant social interaction.'}
+};
+
+/* Final mapping: every one of the 16 types gets exactly one character. conf is 4 (very high) down to 1 (low). */
+const TYPES = {
+  INTJ:{nick:'Architect',group:0,char:'rakko',alt:['usagi'],conf:1},
+  INTP:{nick:'Logician',group:0,char:'kurimanju',alt:['usagi'],conf:1},
+  ENTJ:{nick:'Commander',group:0,char:'rakko',alt:['momonga'],conf:2},
+  ENTP:{nick:'Debater',group:0,char:'momonga',alt:['usagi'],conf:3},
+  INFJ:{nick:'Advocate',group:1,char:'furuhonya',alt:['chiikawa'],conf:2},
+  INFP:{nick:'Mediator',group:1,char:'chiikawa',alt:['furuhonya'],conf:3},
+  ENFJ:{nick:'Protagonist',group:1,char:'hachiware',alt:['rakko','shisa'],conf:3},
+  ENFP:{nick:'Campaigner',group:1,char:'hachiware',alt:['usagi'],conf:3},
+  ISTJ:{nick:'Logistician',group:2,char:'rakko',alt:['shisa'],conf:2},
+  ISFJ:{nick:'Defender',group:2,char:'shisa',alt:['furuhonya'],conf:3},
+  ESTJ:{nick:'Executive',group:2,char:'shisa',alt:['momonga','rakko'],conf:1},
+  ESFJ:{nick:'Consul',group:2,char:'hachiware',alt:['shisa'],conf:3},
+  ISTP:{nick:'Virtuoso',group:3,char:'kurimanju',alt:['rakko'],conf:3},
+  ISFP:{nick:'Adventurer',group:3,char:'chiikawa',alt:['furuhonya'],conf:3},
+  ESTP:{nick:'Entrepreneur',group:3,char:'usagi',alt:['kurimanju'],conf:4},
+  ESFP:{nick:'Entertainer',group:3,char:'momonga',alt:['usagi'],conf:3}
+};
+const GROUPS = ['Analysts · NT','Diplomats · NF','Sentinels · SJ','Explorers · SP'];
+const CONF_LABEL = {4:'Very high',3:'High',2:'Medium',1:'Low'};
+const HARD = {
+  INTJ:'Rakko shows self-discipline, competence, independence and a drive for mastery. There is limited evidence of the abstract, long-term thinking associated with INTJs.',
+  INTP:'Kurimanju shares the independent, internally oriented thinking of ISTP but has fewer demonstrated abstract interests. Usagi is another possibility because of their unconventional problem-solving.',
+  ESTJ:"Shisa is goal-oriented, dedicated and respects established systems. However, Shisa's considerate nature is more often read as ISFJ or ESFJ."
+};
+
+function scoreAnswers(poles){
+  const counts = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  poles.forEach(p => { counts[p] += 1; });
+  const type = AXES.map(([x,y]) => counts[x] >= counts[y] ? x : y).join('');
+  return {counts, type};
+}
+function typesForChar(key){
+  return Object.keys(TYPES).filter(t => TYPES[t].char === key);
+}
+/* LOGIC END */
+
+(function(){
+  const $ = s => document.querySelector(s);
+  const VIEWS = ['test','types','characters','mbti-guide'];
+  const STORE_KEY = 'chiikawa-mbti-last';
+  let picks = [], order = [], idx = 0, lastType = null;
+
+  function loadLast(){ try{ const v = localStorage.getItem(STORE_KEY); if(v && TYPES[v]) lastType = v; }catch(e){} }
+  function saveLast(t){ lastType = t; try{ localStorage.setItem(STORE_KEY, t); }catch(e){} }
+
+  function badge(key, size){
+    return '<span class="badge b-'+key+(size?' '+size:'')+'" aria-hidden="true">'+CHARS[key].kana+'</span>';
+  }
+  function meter(n){
+    let s = '<span class="meter" aria-hidden="true">';
+    for(let i=1;i<=4;i++) s += '<i class="'+(i<=n?'on':'')+'"></i>';
+    return s + '</span>';
+  }
+
+  /* ---------- routing ---------- */
+  function route(){
+    const h = (location.hash || '#test').slice(1);
+    const v = VIEWS.includes(h) ? h : 'test';
+    VIEWS.forEach(n => { $('#view-'+n).hidden = (n !== v); });
+    document.querySelectorAll('.tabs a').forEach(a => {
+      if(a.dataset.view === v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+    });
+    if(v === 'types') renderTypes();
+    if(v === 'characters') renderCharacters();
+    if(v === 'mbti-guide') renderMBTIGuide();
+    if(v === 'test') renderLast();
+  }
+
+  function showScreen(name){
+    $('#screen-start').hidden = name !== 'start';
+    $('#screen-quiz').hidden = name !== 'quiz';
+    $('#screen-result').hidden = name !== 'result';
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- start ---------- */
+  function renderPicker(){
+    $('#picker').innerHTML = Object.keys(TYPES).map(t => '<button type="button" data-type="'+t+'" aria-label="Show result for '+t+'">'+t+'</button>').join('');
+  }
+  function renderLast(){
+    const box = $('#last-result');
+    if(!lastType){ box.hidden = true; return; }
+    const t = TYPES[lastType], c = CHARS[t.char];
+    box.hidden = false;
+    box.innerHTML = '<div class="last">'+badge(t.char)+'<div class="grow"><div class="eyebrow">Your last result</div><div><span class="mono">'+lastType+'</span> · '+c.name+'</div></div><button class="btn ghost" type="button" data-show="'+lastType+'">View</button></div>';
+  }
+
+  /* ---------- quiz ---------- */
+  function startQuiz(){
+    picks = []; idx = 0;
+    order = QUESTIONS.map(() => Math.random() < 0.5);
+    showScreen('quiz');
+    renderQuestion();
+  }
+  function renderQuestion(){
+    const q = QUESTIONS[idx];
+    const opts = order[idx] ? [q.b, q.a] : [q.a, q.b];
+    const n = QUESTIONS.length;
+    $('#q-count').textContent = 'Question '+(idx+1)+' of '+n;
+    $('#q-axis').textContent = AXIS_LABEL[q.axis];
+    const prog = $('#q-progress');
+    prog.setAttribute('aria-valuenow', String(idx));
+    prog.setAttribute('aria-valuemax', String(n));
+    prog.firstElementChild.style.width = (idx/n*100)+'%';
+    $('#q-text').textContent = q.text;
+    $('#q-opts').innerHTML = opts.map((o,i) =>
+      '<button type="button" class="opt'+(picks[idx]===o.pole?' sel':'')+'" data-pole="'+o.pole+'"><span class="key">'+(i?'B':'A')+'</span><span class="t">'+o.text+'</span></button>'
+    ).join('');
+    $('#btn-back').disabled = idx === 0;
+    const card = $('#q-card');
+    card.classList.remove('rise'); void card.offsetWidth; card.classList.add('rise');
+  }
+  function choose(pole){
+    picks[idx] = pole;
+    document.querySelectorAll('#q-opts .opt').forEach(b => b.classList.toggle('sel', b.dataset.pole === pole));
+    setTimeout(function(){
+      idx += 1;
+      if(idx >= QUESTIONS.length){ finish(); } else { renderQuestion(); }
+    }, 160);
+  }
+  function back(){ if(idx > 0){ idx -= 1; renderQuestion(); } }
+  function finish(){
+    const r = scoreAnswers(picks.slice(0, QUESTIONS.length));
+    saveLast(r.type);
+    showResult(r.type, r.counts);
+  }
+
+  /* ---------- result ---------- */
+  function axisRows(counts){
+    return AXES.map(function(pair){
+      const x = pair[0], y = pair[1];
+      const nx = counts[x], ny = counts[y], tot = nx + ny;
+      const px = Math.round(nx/tot*100), py = 100 - px;
+      const xWin = nx >= ny;
+      return '<div class="axis"><div class="axis-head"><span class="'+(xWin?'win':'')+'">'+POLE_NAME[x]+' '+px+'%</span><span class="'+(xWin?'':'win')+'">'+py+'% '+POLE_NAME[y]+'</span></div>'+
+        '<div class="axis-bar" role="img" aria-label="'+POLE_NAME[x]+' '+px+' percent, '+POLE_NAME[y]+' '+py+' percent"><i class="l '+(xWin?'w':'')+'" style="width:'+px+'%"></i><i class="r '+(xWin?'':'w')+'"></i></div></div>';
+    }).join('');
+  }
+  function showResult(type, counts){
+    const t = TYPES[type], c = CHARS[t.char];
+    const others = typesForChar(t.char);
+    const altHTML = t.alt.map(a => '<span class="chip char">'+badge(a,'sm')+CHARS[a].name+'</span>').join('');
+    const coverHTML = others.map(o => '<span class="chip mono'+(o===type?' on':'')+'">'+o+'</span>').join('');
+    const fanHTML = c.fan.map(o => '<span class="chip mono'+(o===type?' on':'')+'">'+o+'</span>').join('');
+    let html = '<article class="card res rise">'+
+      '<div class="res-hero b-'+t.char+'">'+
+        '<div class="res-id">'+badge(t.char,'lg')+'<div><div class="res-type">'+type+'</div><div class="res-nick">'+t.nick+'</div></div></div>'+
+        '<div><div class="eyebrow" style="color:inherit;opacity:.8">Your Chiikawa match</div><div class="res-name">'+c.name+'</div><div class="res-jp">'+c.jp+'</div></div>'+
+        '<p class="res-blurb">'+c.blurb+'</p>'+
+      '</div><div class="res-body">'+
+      '<div class="sect"><div class="conf">'+meter(t.conf)+'<span>Mapping confidence: '+CONF_LABEL[t.conf]+'</span></div>'+
+        '<p class="note">Confidence reflects how closely the character and fan readings fit this type. It is not a statistical probability.</p>'+
+        (HARD[type] ? '<p class="warn"><b>One of the hardest types to map.</b> '+HARD[type]+'</p>' : '')+
+      '</div>';
+    if(counts){
+      html += '<div class="sect"><h3>How your answers split</h3>'+axisRows(counts)+'</div>';
+    } else {
+      html += '<div class="sect"><p class="note">You are viewing the mapping for '+type+' without taking the test.</p></div>';
+    }
+    html += '<div class="sect"><h3>Also close to</h3><div class="chips">'+altHTML+'</div></div>'+
+      '<div class="sect"><h3>Types '+c.name+' covers in this mapping</h3><div class="chips">'+coverHTML+'</div></div>'+
+      '<div class="sect"><h3>How fans read '+c.name+'</h3><div class="chips">'+fanHTML+'</div><p class="note">'+c.note+'</p></div>'+
+      '<div class="sect"><div class="row"><button class="btn" type="button" id="btn-retake">Retake the test</button><button class="btn ghost" type="button" id="btn-copy">Copy my result</button><a class="btn ghost" style="text-decoration:none" href="#types">See all 16 types</a></div><div class="status" id="copy-status" aria-live="polite"></div></div>'+
+      '</div></article>';
+    $('#screen-result').innerHTML = html;
+    $('#screen-result').dataset.type = type;
+    showScreen('result');
+    if(location.hash !== '#test') location.hash = '#test';
+  }
+  function copyResult(){
+    const type = $('#screen-result').dataset.type, t = TYPES[type], c = CHARS[t.char];
+    const text = 'I got '+type+' ('+t.nick+'). My Chiikawa match: '+c.name+' ('+c.jp+').';
+    const status = $('#copy-status');
+    const fallback = function(){
+      status.textContent = '';
+      const inp = document.createElement('input');
+      inp.className = 'copybox'; inp.readOnly = true; inp.value = text; inp.setAttribute('aria-label','Result text to copy');
+      status.appendChild(inp); inp.focus(); inp.select();
+    };
+    try{
+      if(!navigator.clipboard) return fallback();
+      navigator.clipboard.writeText(text).then(function(){ status.textContent = 'Copied to clipboard.'; }, fallback);
+    }catch(e){ fallback(); }
+  }
+
+  /* ---------- all 16 types ---------- */
+  function renderTypes(){
+    let html = '<div class="stack-lg"><div class="stack"><p class="eyebrow">16 of 16 types covered</p><h2>Every MBTI type, one Chiikawa character</h2><p class="lede">This is the final mapping behind the test. Tap a type to open its result. The meter shows mapping confidence, not a probability.</p></div>';
+    GROUPS.forEach(function(g, gi){
+      const keys = Object.keys(TYPES).filter(k => TYPES[k].group === gi);
+      html += '<div class="group"><h3 class="eyebrow">'+g+'</h3><div class="grid">'+keys.map(function(k){
+        const t = TYPES[k], c = CHARS[t.char];
+        return '<button type="button" class="tcard'+(k===lastType?' me':'')+'" data-show="'+k+'">'+
+          '<div class="hd"><span class="ty">'+k+'</span><span class="nk">'+t.nick+'</span></div>'+
+          '<div class="who">'+badge(t.char)+'<span>'+c.name+'</span></div>'+
+          '<div class="alt">Alternative: '+t.alt.map(a => CHARS[a].name).join(', ')+'</div>'+
+          '<div class="conf">'+meter(t.conf)+'<span>'+CONF_LABEL[t.conf]+'</span>'+(k===lastType?'<span class="you" style="margin-left:auto">Your result</span>':'')+'</div>'+
+        '</button>';
+      }).join('')+'</div></div>';
+    });
+    html += '<div class="card stack hard"><h3>The three hardest types to map</h3><ul>'+
+      ['INTJ','INTP','ESTJ'].map(k => '<li><b class="mono">'+k+' → '+CHARS[TYPES[k].char].name+'.</b> '+HARD[k]+'</li>').join('')+
+      '</ul><p class="note">These are the most speculative assignments, compared with broader Chiikawa fan analyses.</p></div></div>';
+    $('#view-types').innerHTML = html;
+  }
+
+  /* ---------- characters ---------- */
+  function renderCharacters(){
+    let html = '<div class="stack-lg"><div class="stack"><p class="eyebrow">8 characters · 16 types</p><h2>Who covers which types</h2><p class="lede">Characters can represent more than one type where their traits overlap, so the 16 types are covered without forcing exactly two per character.</p></div>';
+    html += Object.keys(CHARS).map(function(k){
+      const c = CHARS[k], mine = typesForChar(k);
+      const chips = c.fan.map(f => '<span class="chip mono'+(mine.includes(f)?' on':'')+'">'+f+'</span>').join('');
+      return '<article class="card ccard"><div class="chead">'+badge(k,'lg')+'<div><h2>'+c.name+'</h2><div class="jp">'+c.jp+'</div></div></div>'+
+        '<p>'+c.blurb+'</p>'+
+        '<div class="sect"><div class="eyebrow">Types in the final mapping</div><div class="chips">'+mine.map(m => '<span class="chip mono on">'+m+'</span>').join('')+'</div></div>'+
+        '<div class="sect"><div class="eyebrow">Types fans read for this character</div><div class="chips">'+chips+'</div><p class="note">'+c.note+'</p></div></article>';
+    }).join('');
+    html += '</div>';
+    $('#view-characters').innerHTML = html;
+  }
+
+
+  /* ---------- understanding MBTI ---------- */
+  function renderMBTIGuide(){
+    const axes = [
+      {letters:'E / I',title:'Where you tend to direct your energy',a:'Extraversion (E)',b:'Introversion (I)',ad:'Often enjoys engaging with people, activity and the outer world.',bd:'Often prefers reflection, quieter settings and time to process internally.'},
+      {letters:'S / N',title:'How you tend to take in information',a:'Sensing (S)',b:'Intuition (N)',ad:'Often focuses on concrete information, details and what can be observed.',bd:'Often focuses on patterns, possibilities and connections between ideas.'},
+      {letters:'T / F',title:'What you tend to prioritise when deciding',a:'Thinking (T)',b:'Feeling (F)',ad:'Often gives more weight to logic, consistency and impersonal criteria.',bd:'Often gives more weight to values, people and the likely human impact.'},
+      {letters:'J / P',title:'How you tend to approach plans and the outside world',a:'Judging (J)',b:'Perceiving (P)',ad:'Often likes structure, decisions and having things settled.',bd:'Often likes flexibility, options and adapting as things unfold.'}
+    ];
+    let html = '<div class="stack-lg">'+
+      '<div class="stack"><p class="eyebrow">A friendly introduction</p><h1>Understanding MBTI</h1>'+
+      '<p class="lede">MBTI is a personality preference framework. It describes four pairs of preferences and combines them into a four-letter type, such as INFP or ESTJ. This guide explains the basics behind the letters used in this fan quiz.</p></div>'+
+      '<article class="card guide-section"><h2>What does MBTI mean?</h2>'+
+      '<p>MBTI stands for Myers-Briggs Type Indicator. It is a framework that groups personality preferences into 16 four-letter types. Each letter comes from one of four preference pairs.</p>'+
+      '<p>People sometimes use MBTI as a vocabulary for reflecting on how they communicate, notice information, make decisions and organise everyday life. It is not a complete description of a person, and a type should not be treated as a fixed identity.</p></article>'+
+      '<div class="guide-section"><h2>The four preference pairs</h2><div class="guide-grid">'+
+      axes.map(x=>'<article class="card guide-card"><div class="letters">'+x.letters+'</div><h3>'+x.title+'</h3><p><b>'+x.a+'</b><br>'+x.ad+'</p><p><b>'+x.b+'</b><br>'+x.bd+'</p></article>').join('')+
+      '</div><p class="note">These are broad descriptions, not rules. For example, Introversion does not automatically mean shyness, and Feeling does not mean being more emotional or less logical.</p></div>'+
+      '<article class="card guide-section"><h2>How do the 16 types work?</h2>'+
+      '<p>One preference from each pair creates a four-letter combination. For example, INFP combines Introversion, Intuition, Feeling and Perceiving. There are 16 possible combinations.</p>'+
+      '<div class="guide-grid">'+
+      '<div class="guide-callout"><b>NT · Analysts</b><p>Often described through ideas, systems and logical problem-solving.</p></div>'+
+      '<div class="guide-callout"><b>NF · Diplomats</b><p>Often described through values, meaning and understanding people.</p></div>'+
+      '<div class="guide-callout"><b>SJ · Sentinels</b><p>Often described through practicality, reliability and organisation.</p></div>'+
+      '<div class="guide-callout"><b>SP · Explorers</b><p>Often described through flexibility, action and responding to the present.</p></div>'+
+      '</div><p class="note">These group labels are popular shorthand used in many MBTI-style summaries; they are not extra letters in your type.</p></article>'+
+      '<article class="card guide-section"><h2>How this Chiikawa quiz uses MBTI</h2>'+
+      '<p>This site asks 20 original either/or questions about everyday preferences. There are five questions for each preference pair. Your answers are counted to produce a four-letter result, which is then connected to one Chiikawa character in the site\'s fan-made mapping.</p>'+
+      '<p>The character matches are interpretive fan comparisons, not official character typings. A character can share traits with several types, and the final one-character mapping is a playful way to present the results rather than a scientific conclusion.</p>'+
+      '<div class="row"><a class="btn" style="text-decoration:none" href="#test">Take the 20-question test</a><a class="btn ghost" style="text-decoration:none" href="#types">Explore all 16 types</a></div></article>'+
+      '<article class="card guide-section"><h2>What MBTI can and cannot tell you</h2>'+
+      '<ul class="hard"><li><b>It can be a reflection prompt.</b> The preference pairs may help you think about what feels comfortable or natural in different situations.</li>'+
+      '<li><b>It is not a diagnosis.</b> MBTI does not diagnose mental-health conditions or measure someone\'s worth, ability or potential.</li>'+
+      '<li><b>People are more complex than four letters.</b> Your behaviour can change with context, experience, culture and circumstances.</li>'+
+      '<li><b>Results are not definitive.</b> Different questionnaires or a different day can lead to a different result. Treat this quiz as entertainment and self-reflection, not a validated assessment.</li></ul>'+
+      '<p class="note">This website is an unofficial fan project and is not affiliated with, endorsed by, or sponsored by the Myers-Briggs Company or the official Chiikawa brand.</p></article>'+
+      '</div>';
+    $('#view-mbti-guide').innerHTML = html;
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function(e){
+    const t = e.target.closest('button, a');
+    if(!t) return;
+    if(t.id === 'btn-start' || t.id === 'btn-retake'){ startQuiz(); if(location.hash !== '#test') location.hash = '#test'; return; }
+    if(t.id === 'btn-back'){ back(); return; }
+    if(t.id === 'btn-copy'){ copyResult(); return; }
+    if(t.classList.contains('opt')){ choose(t.dataset.pole); return; }
+    if(t.dataset && t.dataset.show){ showResult(t.dataset.show, null); return; }
+    if(t.dataset && t.dataset.type && t.closest('#picker')){ showResult(t.dataset.type, null); }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    if($('#view-test').hidden || $('#screen-quiz').hidden) return;
+    const k = e.key.toLowerCase();
+    const btns = document.querySelectorAll('#q-opts .opt');
+    if((k === '1' || k === 'a') && btns[0]){ e.preventDefault(); choose(btns[0].dataset.pole); }
+    else if((k === '2' || k === 'b') && btns[1]){ e.preventDefault(); choose(btns[1].dataset.pole); }
+    else if(k === 'arrowleft'){ e.preventDefault(); back(); }
+  });
+  window.addEventListener('hashchange', route);
+
+  loadLast();
+  renderPicker();
+  route();
+})();
+</script>
+
+</body></html>
