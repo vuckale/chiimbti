@@ -207,6 +207,37 @@ p{margin:0}
 :root[lang="ja"] .eyebrow,:root[lang="ja"] .res-nick{letter-spacing:.02em}
 :root[lang="ja"] #q-axis{font-family:var(--font-body)}
 @media(max-width:559px){.top{gap:10px}.brand{order:0}.language-switch{order:1;margin-left:auto}.tabs{order:2;width:100%}.tabs a{padding:7px 10px}.card{padding:20px}.card.res{padding:0}}
+
+/* MBTI role colours — separate from the character badge colours. */
+[data-mbti-group="0"]{--mbti-bg:#F1E8FA;--mbti-fg:#623A86;--mbti-line:#C7A9E3;--mbti-accent:#8654B1}
+[data-mbti-group="1"]{--mbti-bg:#E4F3E9;--mbti-fg:#245D40;--mbti-line:#9BCBAB;--mbti-accent:#40865E}
+[data-mbti-group="2"]{--mbti-bg:#E5F0FC;--mbti-fg:#24547E;--mbti-line:#A4C8EB;--mbti-accent:#397CB1}
+[data-mbti-group="3"]{--mbti-bg:#FFF4D5;--mbti-fg:#735300;--mbti-line:#E5CB7C;--mbti-accent:#B48A20}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) [data-mbti-group="0"]{--mbti-bg:#382A4C;--mbti-fg:#E2C8FF;--mbti-line:#745795;--mbti-accent:#C29AEC}
+  :root:not([data-theme="light"]) [data-mbti-group="1"]{--mbti-bg:#203D31;--mbti-fg:#BAE7CB;--mbti-line:#4D8065;--mbti-accent:#86D2A5}
+  :root:not([data-theme="light"]) [data-mbti-group="2"]{--mbti-bg:#203950;--mbti-fg:#BDDEFF;--mbti-line:#4D7BA5;--mbti-accent:#89BFEF}
+  :root:not([data-theme="light"]) [data-mbti-group="3"]{--mbti-bg:#44381D;--mbti-fg:#FFE3A0;--mbti-line:#8B743B;--mbti-accent:#E5C36D}
+}
+:root[data-theme="dark"] [data-mbti-group="0"]{--mbti-bg:#382A4C;--mbti-fg:#E2C8FF;--mbti-line:#745795;--mbti-accent:#C29AEC}
+:root[data-theme="dark"] [data-mbti-group="1"]{--mbti-bg:#203D31;--mbti-fg:#BAE7CB;--mbti-line:#4D8065;--mbti-accent:#86D2A5}
+:root[data-theme="dark"] [data-mbti-group="2"]{--mbti-bg:#203950;--mbti-fg:#BDDEFF;--mbti-line:#4D7BA5;--mbti-accent:#89BFEF}
+:root[data-theme="dark"] [data-mbti-group="3"]{--mbti-bg:#44381D;--mbti-fg:#FFE3A0;--mbti-line:#8B743B;--mbti-accent:#E5C36D}
+.mbti-label{display:inline-flex;align-items:center;gap:7px;width:fit-content;max-width:100%;padding:5px 10px;border:1px solid var(--mbti-line);border-radius:999px;background:var(--mbti-bg);color:var(--mbti-fg);font-family:var(--font-body);font-size:12px;font-weight:700;line-height:1.4}
+.mbti-label::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--mbti-accent)}
+.picker button[data-mbti-group]{background:var(--mbti-bg);color:var(--mbti-fg);border-color:var(--mbti-line)}
+.picker button[data-mbti-group]:hover{border-color:var(--mbti-accent);box-shadow:inset 0 0 0 1px var(--mbti-accent)}
+.group[data-mbti-group]>.group-heading{background:var(--mbti-bg);color:var(--mbti-fg);border-inline-start:4px solid var(--mbti-accent);border-radius:10px;padding:10px 14px;font-size:14px;letter-spacing:.04em}
+.tcard[data-mbti-group]{border-color:var(--mbti-line);border-top:4px solid var(--mbti-accent)}
+.tcard[data-mbti-group]:hover,.tcard[data-mbti-group].me{border-color:var(--mbti-accent)}
+.tcard[data-mbti-group].me{box-shadow:0 0 0 1px var(--mbti-accent)}
+.tcard[data-mbti-group] .ty{color:var(--mbti-fg);background:var(--mbti-bg);border-radius:8px;padding:2px 7px}
+.tcard[data-mbti-group] .you{color:var(--mbti-fg)}
+.res-type-box{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.res-type-box .res-type{background:var(--mbti-bg);color:var(--mbti-fg);border-radius:10px;padding:5px 9px;width:fit-content}
+.chip.mbti-type{background:var(--mbti-bg);color:var(--mbti-fg);border-color:var(--mbti-line)}
+.chip.mbti-type.on{border-color:var(--mbti-accent);box-shadow:inset 0 0 0 1px var(--mbti-accent);font-weight:700}
+.guide-callout[data-mbti-group]{background:var(--mbti-bg);color:var(--mbti-fg);border-color:var(--mbti-line);border-inline-start:4px solid var(--mbti-accent)}
 </style>
 
 <div class="shell">
@@ -234,6 +265,7 @@ p{margin:0}
         <div class="card stack">
           <h3>Already know your type?</h3>
           <p class="note">Tap it to see its character match without taking the test.</p>
+          <div class="chips" id="picker-legend"></div>
           <div class="picker" id="picker"></div>
         </div>
       </div>
@@ -549,7 +581,7 @@ function typesForChar(key){
   "Often described through values, meaning and understanding people.": "価値観や意味、人への理解が特徴とされます。",
   "Often described through practicality, reliability and organisation.": "実用性や信頼性、計画性が特徴とされます。",
   "Often described through flexibility, action and responding to the present.": "柔軟性や行動力、目の前の状況への対応が特徴とされます。",
-  "These group labels are popular shorthand used in many MBTI-style summaries; they are not extra letters in your type.": "これらのグループ名はMBTI風の解説でよく使われる分類名であり、タイプに追加される文字ではありません。",
+  "These group labels are popular shorthand used in many MBTI-style summaries; they are not extra letters in your type. This site uses the familiar 16Personalities colour convention: purple for NT, green for NF, blue for SJ and yellow for SP. These colours are not an official MBTI standard.": "これらのグループ名はMBTI風の解説でよく使われる分類名であり、タイプに追加される文字ではありません。このサイトでは16Personalitiesで親しまれている色分けを使用しています。NTは紫、NFは緑、SJは青、SPは黄です。これらの色はMBTIの公式な基準ではありません。",
   "How this Chiikawa quiz uses MBTI": "このちいかわ診断でのMBTIの使い方",
   "This site asks 20 original either/or questions about everyday preferences. There are five questions for each preference pair. Your answers are counted to produce a four-letter result, which is then connected to one Chiikawa character in the site's fan-made mapping.": "このサイトでは、日常の好みについてオリジナルの二択問題を20問出題します。4つの指標ごとに5問あり、回答を集計して4文字のタイプを出します。その結果をファン独自の対応表に基づいて、ちいかわキャラクター1人と結びつけます。",
   "The character matches are interpretive fan comparisons, not official character typings. A character can share traits with several types, and the final one-character mapping is a playful way to present the results rather than a scientific conclusion.": "キャラクターとの対応はファンによる解釈であり、公式のタイプ設定ではありません。複数のタイプに共通する特徴を持つキャラクターもいます。1人のキャラクターに対応づけるのは結果を楽しく紹介するためで、科学的な結論ではありません。",
@@ -637,6 +669,15 @@ function typesForChar(key){
   function badge(key, size){
     return '<span class="badge b-'+key+(size?' '+size:'')+'" aria-hidden="true">'+CHARS[key].kana+'</span>';
   }
+  function groupAttr(type){
+    return ' data-mbti-group="'+TYPES[type].group+'"';
+  }
+  function groupLabel(group){
+    return '<span class="mbti-label" data-mbti-group="'+group+'">'+GROUPS[group]+'</span>';
+  }
+  function typeChip(type, selected){
+    return '<span class="chip mono mbti-type'+(selected?' on':'')+'"'+groupAttr(type)+'>'+type+'</span>';
+  }
   function meter(n){
     let s = '<span class="meter" aria-hidden="true">';
     for(let i=1;i<=4;i++) s += '<i class="'+(i<=n?'on':'')+'"></i>';
@@ -666,7 +707,9 @@ function typesForChar(key){
 
   /* ---------- start ---------- */
   function renderPicker(){
-    $('#picker').innerHTML = Object.keys(TYPES).map(t => '<button type="button" data-type="'+t+'" aria-label="Show result for '+t+'">'+t+'</button>').join('');
+    $('#picker-legend').innerHTML = GROUPS.map((g,i) => groupLabel(i)).join('');
+    $('#picker').innerHTML = Object.keys(TYPES).map(t => '<button type="button" data-type="'+t+'"'+groupAttr(t)+' aria-label="Show result for '+t+'">'+t+'</button>').join('');
+    localize($('#picker-legend'));
     localize($('#picker'));
   }
   function renderLast(){
@@ -674,7 +717,7 @@ function typesForChar(key){
     if(!lastType){ box.hidden = true; return; }
     const t = TYPES[lastType], c = CHARS[t.char];
     box.hidden = false;
-    box.innerHTML = '<div class="last">'+badge(t.char)+'<div class="grow"><div class="eyebrow">Your last result</div><div><span class="mono">'+lastType+'</span> · '+'<span class="char-name">'+c.name+'</span></div></div><button class="btn ghost" type="button" data-show="'+lastType+'">View</button></div>';
+    box.innerHTML = '<div class="last">'+badge(t.char)+'<div class="grow"><div class="eyebrow">Your last result</div><div>'+typeChip(lastType,true)+' · '+'<span class="char-name">'+c.name+'</span></div></div><button class="btn ghost" type="button" data-show="'+lastType+'">View</button></div>';
     localize(box);
   }
 
@@ -738,11 +781,11 @@ function typesForChar(key){
     const t = TYPES[type], c = CHARS[t.char];
     const others = typesForChar(t.char);
     const altHTML = t.alt.map(a => '<span class="chip char">'+badge(a,'sm')+'<span class="char-name">'+CHARS[a].name+'</span></span>').join('');
-    const coverHTML = others.map(o => '<span class="chip mono'+(o===type?' on':'')+'">'+o+'</span>').join('');
-    const fanHTML = c.fan.map(o => '<span class="chip mono'+(o===type?' on':'')+'">'+o+'</span>').join('');
+    const coverHTML = others.map(o => typeChip(o,o===type)).join('');
+    const fanHTML = c.fan.map(o => typeChip(o,o===type)).join('');
     let html = '<article class="card res rise">'+
       '<div class="res-hero b-'+t.char+'">'+
-        '<div class="res-id">'+badge(t.char,'lg')+'<div><div class="res-type">'+type+'</div><div class="res-nick">'+t.nick+'</div></div></div>'+
+        '<div class="res-id">'+badge(t.char,'lg')+'<div class="res-type-box"'+groupAttr(type)+'><div class="res-type">'+type+'</div><div class="res-nick">'+t.nick+'</div>'+groupLabel(t.group)+'</div></div>'+
         '<div><div class="eyebrow" style="color:inherit;opacity:.8">Your Chiikawa match</div><div class="res-name">'+c.name+'</div><div class="res-jp">'+c.jp+'</div></div>'+
         '<p class="res-blurb">'+c.blurb+'</p>'+
       '</div><div class="res-body">'+
@@ -787,9 +830,9 @@ function typesForChar(key){
     let html = '<div class="stack-lg"><div class="stack"><p class="eyebrow">16 of 16 types covered</p><h2>Every MBTI type, one Chiikawa character</h2><p class="lede">This is the final mapping behind the test. Tap a type to open its result. The meter shows mapping confidence, not a probability.</p></div>';
     GROUPS.forEach(function(g, gi){
       const keys = Object.keys(TYPES).filter(k => TYPES[k].group === gi);
-      html += '<div class="group"><h3 class="eyebrow">'+g+'</h3><div class="grid">'+keys.map(function(k){
+      html += '<div class="group" data-mbti-group="'+gi+'"><h3 class="eyebrow group-heading">'+g+'</h3><div class="grid">'+keys.map(function(k){
         const t = TYPES[k], c = CHARS[t.char];
-        return '<button type="button" class="tcard'+(k===lastType?' me':'')+'" data-show="'+k+'">'+
+        return '<button type="button" class="tcard'+(k===lastType?' me':'')+'"'+groupAttr(k)+' data-show="'+k+'">'+
           '<div class="hd"><span class="ty">'+k+'</span><span class="nk">'+t.nick+'</span></div>'+
           '<div class="who">'+badge(t.char)+'<span>'+c.name+'</span></div>'+
           '<div class="alt">Alternative: '+t.alt.map(a => CHARS[a].name).join(', ')+'</div>'+
@@ -809,10 +852,10 @@ function typesForChar(key){
     let html = '<div class="stack-lg"><div class="stack"><p class="eyebrow">8 characters · 16 types</p><h2>Who covers which types</h2><p class="lede">Characters can represent more than one type where their traits overlap, so the 16 types are covered without forcing exactly two per character.</p></div>';
     html += Object.keys(CHARS).map(function(k){
       const c = CHARS[k], mine = typesForChar(k);
-      const chips = c.fan.map(f => '<span class="chip mono'+(mine.includes(f)?' on':'')+'">'+f+'</span>').join('');
+      const chips = c.fan.map(f => typeChip(f,mine.includes(f))).join('');
       return '<article class="card ccard"><div class="chead">'+badge(k,'lg')+'<div><h2>'+c.name+'</h2><div class="jp">'+c.jp+'</div></div></div>'+
         '<p>'+c.blurb+'</p>'+
-        '<div class="sect"><div class="eyebrow">Types in the final mapping</div><div class="chips">'+mine.map(m => '<span class="chip mono on">'+m+'</span>').join('')+'</div></div>'+
+        '<div class="sect"><div class="eyebrow">Types in the final mapping</div><div class="chips">'+mine.map(m => typeChip(m,true)).join('')+'</div></div>'+
         '<div class="sect"><div class="eyebrow">Types fans read for this character</div><div class="chips">'+chips+'</div><p class="note">'+c.note+'</p></div></article>';
     }).join('');
     html += '</div>';
@@ -841,11 +884,11 @@ function typesForChar(key){
       '<article class="card guide-section"><h2>How do the 16 types work?</h2>'+
       '<p>One preference from each pair creates a four-letter combination. For example, INFP combines Introversion, Intuition, Feeling and Perceiving. There are 16 possible combinations.</p>'+
       '<div class="guide-grid">'+
-      '<div class="guide-callout"><b>NT · Analysts</b><p>Often described through ideas, systems and logical problem-solving.</p></div>'+
-      '<div class="guide-callout"><b>NF · Diplomats</b><p>Often described through values, meaning and understanding people.</p></div>'+
-      '<div class="guide-callout"><b>SJ · Sentinels</b><p>Often described through practicality, reliability and organisation.</p></div>'+
-      '<div class="guide-callout"><b>SP · Explorers</b><p>Often described through flexibility, action and responding to the present.</p></div>'+
-      '</div><p class="note">These group labels are popular shorthand used in many MBTI-style summaries; they are not extra letters in your type.</p></article>'+
+      '<div class="guide-callout" data-mbti-group="0"><b>NT · Analysts</b><p>Often described through ideas, systems and logical problem-solving.</p></div>'+
+      '<div class="guide-callout" data-mbti-group="1"><b>NF · Diplomats</b><p>Often described through values, meaning and understanding people.</p></div>'+
+      '<div class="guide-callout" data-mbti-group="2"><b>SJ · Sentinels</b><p>Often described through practicality, reliability and organisation.</p></div>'+
+      '<div class="guide-callout" data-mbti-group="3"><b>SP · Explorers</b><p>Often described through flexibility, action and responding to the present.</p></div>'+
+      '</div><p class="note">These group labels are popular shorthand used in many MBTI-style summaries; they are not extra letters in your type. This site uses the familiar 16Personalities colour convention: purple for NT, green for NF, blue for SJ and yellow for SP. These colours are not an official MBTI standard.</p></article>'+
       '<article class="card guide-section"><h2>How this Chiikawa quiz uses MBTI</h2>'+
       '<p>This site asks 20 original either/or questions about everyday preferences. There are five questions for each preference pair. Your answers are counted to produce a four-letter result, which is then connected to one Chiikawa character in the site\'s fan-made mapping.</p>'+
       '<p>The character matches are interpretive fan comparisons, not official character typings. A character can share traits with several types, and the final one-character mapping is a playful way to present the results rather than a scientific conclusion.</p>'+
