@@ -94,8 +94,19 @@ const characterData = (() => {
   };
 
   function typesForChar(character) {
-    return Object.keys(TYPES).filter(type => TYPES[type].char === character);
+    const matches = Object.keys(TYPES).filter(type => TYPES[type].char === character);
+    const fanTypes = CHARS[character]?.fan ?? [];
+    return [
+      ...fanTypes.filter(type => matches.includes(type)),
+      ...matches.filter(type => !fanTypes.includes(type)),
+    ];
   }
 
-  return { CHARS, TYPES, GROUPS, CONF_LABEL, HARD, typesForChar };
+  function primaryTypeForChar(character) {
+    const matches = typesForChar(character);
+    const highestConfidence = Math.max(...matches.map(type => TYPES[type].conf));
+    return matches.find(type => TYPES[type].conf === highestConfidence);
+  }
+
+  return { CHARS, TYPES, GROUPS, CONF_LABEL, HARD, typesForChar, primaryTypeForChar };
 })();

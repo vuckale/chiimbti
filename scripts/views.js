@@ -1,6 +1,6 @@
 const views = (() => {
   const { AXES, POLE_NAME } = quizData;
-  const { CHARS, TYPES, GROUPS, CONF_LABEL, HARD, typesForChar } = characterData;
+  const { CHARS, TYPES, GROUPS, CONF_LABEL, HARD, typesForChar, primaryTypeForChar } = characterData;
   const { localize, formatResult } = i18n;
   const { badge, wikiUrl } = portraits;
   const $ = selector => document.querySelector(selector);
@@ -72,9 +72,12 @@ const views = (() => {
   function renderResult(type, counts) {
     const { char, alt, nick, group, conf } = TYPES[type];
     const character = CHARS[char];
-    const alternatives = alt.map(key => `
-      <span class="chip char">${badge(key, 'sm')}<span class="char-name">${CHARS[key].name}</span></span>
-    `).join('');
+    const alternatives = alt.map(key => {
+      const match = primaryTypeForChar(key);
+      return `<button type="button" class="chip char" data-show="${match}">
+        ${badge(key, 'sm')}<span class="char-name">${CHARS[key].name}</span><span class="mono">${match}</span>
+      </button>`;
+    }).join('');
     const matchingTypes = typesForChar(char).map(match => typeChip(match, match === type)).join('');
     const fanTypes = character.fan.map(match => typeChip(match, match === type)).join('');
     const breakdown = counts
@@ -82,6 +85,7 @@ const views = (() => {
       : `<p class="note">You are viewing the mapping for ${type} without taking the test.</p>`;
 
     const result = $('#screen-result');
+    const focusWasInResult = result.contains(document.activeElement);
     result.innerHTML = `
       <article class="card res rise">
         <div class="res-hero b-${char}">
@@ -95,7 +99,7 @@ const views = (() => {
           </div>
           <div>
             <div class="eyebrow">Your Chiikawa match</div>
-            <div class="res-name">${character.name}</div>
+            <h1 class="res-name" tabindex="-1">${character.name}</h1>
             <div class="res-jp">${character.jp}</div>
           </div>
           <p class="res-blurb">${character.blurb}</p>
@@ -133,6 +137,7 @@ const views = (() => {
     `;
     result.dataset.type = type;
     localize(result);
+    if (focusWasInResult) result.querySelector('.res-name').focus({ preventScroll: true });
   }
 
   async function copyResult() {

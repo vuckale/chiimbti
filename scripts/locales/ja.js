@@ -135,6 +135,8 @@ const japaneseTranslations = {
   "Which Chiikawa character matches your personality?": "あなたの性格にぴったりなちいかわキャラクターは？",
   "Answer 20 everyday either/or questions. You get your MBTI type, then the character it maps to, with how confident that match is and who comes second.": "日常の20問の二択に答えて、あなたのMBTIタイプと相性のよいちいかわキャラクターを見つけよう！ マッチングの確からしさや、次に近いキャラクターもわかります。",
   "Start the test": "診断スタート",
+  "Resume the test": "診断を再開",
+  "Start over": "最初からやり直す",
   "Already know your type?": "自分のタイプを知っている方へ",
   "Tap it to see its character match without taking the test.": "タイプを選ぶと、診断を受けずにキャラクターとの対応を見ることができます。",
   "Back": "戻る",

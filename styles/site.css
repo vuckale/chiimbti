@@ -173,7 +173,8 @@ p{margin:0}
 .chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-strong);font-size:14px;background:var(--surface-2)}
 .chip.mono{font-family:var(--font-mono);font-size:13px}
 .chip.on{background:var(--accent-soft);border-color:var(--accent);font-weight:700}
-.chip.char{padding:4px 12px 4px 4px}
+.chip.char{padding:4px 12px 4px 4px;cursor:pointer}
+.chip.char:hover{border-color:var(--accent)}
 .note{font-size:14px;color:var(--muted);max-width:62ch}
 .warn{font-size:14px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);max-width:64ch}
 

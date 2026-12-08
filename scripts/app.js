@@ -56,6 +56,16 @@
     window.scrollTo(0, 0);
   }
 
+  function showHome() {
+    clearTimeout(answerTimer);
+    const canResume = picks.length > 0 && questionIndex < QUESTIONS.length;
+    $('#btn-start').hidden = canResume;
+    $('#btn-resume').hidden = !canResume;
+    $('#btn-restart').hidden = !canResume;
+    renderLast(lastType);
+    showScreen('start');
+  }
+
   function startQuiz() {
     clearTimeout(answerTimer);
     pendingAnswer = false;
@@ -65,6 +75,12 @@
     showScreen('quiz');
     renderQuestion();
     if (location.hash !== '#test') location.hash = '#test';
+  }
+
+  function resumeQuiz() {
+    showScreen('quiz');
+    if (pendingAnswer) advanceQuestion();
+    else renderQuestion();
   }
 
   function renderQuestion() {
@@ -100,12 +116,14 @@
     for (const option of document.querySelectorAll('#q-opts .opt')) {
       option.classList.toggle('sel', option.dataset.pole === pole);
     }
-    answerTimer = setTimeout(() => {
-      pendingAnswer = false;
-      questionIndex += 1;
-      if (questionIndex === QUESTIONS.length) finish();
-      else renderQuestion();
-    }, 160);
+    answerTimer = setTimeout(advanceQuestion, 160);
+  }
+
+  function advanceQuestion() {
+    pendingAnswer = false;
+    questionIndex += 1;
+    if (questionIndex === QUESTIONS.length) finish();
+    else renderQuestion();
   }
 
   function back() {
@@ -130,8 +148,13 @@
     const control = event.target.closest('button, a');
     if (!control) return;
 
+    if (control.classList.contains('brand')) {
+      if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) showHome();
+      return;
+    }
     if (control.dataset.lang) return setLanguage(control.dataset.lang);
-    if (control.id === 'btn-start' || control.id === 'btn-retake') return startQuiz();
+    if (control.id === 'btn-resume') return resumeQuiz();
+    if (control.id === 'btn-start' || control.id === 'btn-restart' || control.id === 'btn-retake') return startQuiz();
     if (control.id === 'btn-back') return back();
     if (control.id === 'btn-copy') return copyResult();
     if (control.classList.contains('opt')) return choose(control.dataset.pole);
