@@ -61,12 +61,13 @@ button{font:inherit;color:inherit}
 }
 
 /* header + tabs */
-.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:24px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-family:var(--font-display);font-weight:900;font-size:19px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin-bottom:24px;white-space:nowrap}
+.brand{display:flex;flex:none;align-items:center;gap:8px;color:var(--fg);text-decoration:none;font-family:var(--font-display);font-weight:900;font-size:17px}
 .brand-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--chiikawa-bg);color:var(--chiikawa-fg);font-size:17px}
 .brand b{color:var(--accent);font-weight:900}
-.tabs{display:flex;flex-wrap:wrap;gap:6px}
-.tabs a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500;font-size:14px;border:1px solid transparent}
+.tabs{display:flex;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:thin}
+.tabs a{flex:none;padding:8px 7px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500;font-size:13px;border:1px solid transparent}
+.tabs a:focus-visible{outline-offset:-3px}
 .tabs a:hover{color:var(--fg);background:var(--surface)}
 .tabs a[aria-current="page"]{background:var(--surface);color:var(--fg);border-color:var(--line);font-weight:700}
 
@@ -218,12 +219,21 @@ a.btn{text-decoration:none}
 .chead h2{line-height:1.4;overflow-wrap:anywhere}
 .chead>div{min-width:0}
 .language-switch{display:inline-flex;flex:none;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2)}
-.language-switch button{appearance:none;cursor:pointer;background:transparent;border:1px solid transparent;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--muted)}
+.language-switch button{appearance:none;cursor:pointer;background:transparent;border:1px solid transparent;border-radius:999px;padding:5px 8px;font-size:13px;font-weight:700;color:var(--muted)}
 .language-switch button[aria-pressed="true"]{background:var(--surface);color:var(--fg);border-color:var(--line)}
 :root[lang="ja"]{--font-body:'DM Sans','Hiragino Sans','Yu Gothic',Meiryo,system-ui,sans-serif}
 :root[lang="ja"] .eyebrow,:root[lang="ja"] .res-nick{letter-spacing:.02em}
 :root[lang="ja"] #q-axis{font-family:var(--font-body)}
-@media(max-width:559px){.top{gap:10px}.brand{order:0}.language-switch{order:1;margin-left:auto}.tabs{order:2;width:100%}.tabs a{padding:7px 10px}.card{padding:20px}.card.res{padding:0}}
+@media(max-width:735px){
+  .brand-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media(max-width:559px){
+  .top{gap:8px}
+  .tabs a{padding:7px 6px}
+  .language-switch button{padding-inline:5px}
+  .card{padding:20px}
+  .card.res{padding:0}
+}
 
 /* MBTI role colours — separate from the character badge colours. */
 [data-mbti-group="0"]{--mbti-bg:#F1E8FA;--mbti-fg:#623A86;--mbti-line:#C7A9E3;--mbti-accent:#8654B1}
