@@ -1,0 +1,241 @@
+const views = (() => {
+  const { AXES, POLE_NAME } = quizData;
+  const { CHARS, TYPES, GROUPS, CONF_LABEL, HARD, typesForChar } = characterData;
+  const { localize, formatResult } = i18n;
+  const { badge, wikiUrl } = portraits;
+  const $ = selector => document.querySelector(selector);
+
+  function groupLabel(group) {
+    return `<span class="mbti-label" data-mbti-group="${group}">${GROUPS[group]}</span>`;
+  }
+
+  function typeChip(type, selected) {
+    return `<span class="chip mono mbti-type${selected ? ' on' : ''}" data-mbti-group="${TYPES[type].group}">${type}</span>`;
+  }
+
+  function meter(level) {
+    const dots = '<i class="on"></i>'.repeat(level) + '<i></i>'.repeat(4 - level);
+    return `<span class="meter" aria-hidden="true">${dots}</span>`;
+  }
+
+  function renderPicker() {
+    const legend = $('#picker-legend');
+    const picker = $('#picker');
+    legend.innerHTML = GROUPS.map((_, index) => groupLabel(index)).join('');
+    picker.innerHTML = Object.entries(TYPES).map(([type, { group }]) => `
+      <button type="button" data-type="${type}" data-mbti-group="${group}" aria-label="Show result for ${type}">${type}</button>
+    `).join('');
+    localize(legend);
+    localize(picker);
+  }
+
+  function renderLast(lastType) {
+    const box = $('#last-result');
+    box.hidden = !lastType;
+    if (!lastType) return;
+
+    const { char } = TYPES[lastType];
+    box.innerHTML = `
+      <div class="last">
+        ${badge(char)}
+        <div class="grow">
+          <div class="eyebrow">Your last result</div>
+          <div>${typeChip(lastType, true)} · <span class="char-name">${CHARS[char].name}</span></div>
+        </div>
+        <button class="btn ghost" type="button" data-show="${lastType}">View</button>
+      </div>
+    `;
+    localize(box);
+  }
+
+  function axisRows(counts) {
+    return AXES.map(([left, right]) => {
+      const leftPercent = Math.round(counts[left] / (counts[left] + counts[right]) * 100);
+      const rightPercent = 100 - leftPercent;
+      const leftWins = counts[left] >= counts[right];
+
+      return `
+        <div class="axis">
+          <div class="axis-head">
+            <span class="${leftWins ? 'win' : ''}">${POLE_NAME[left]} ${leftPercent}%</span>
+            <span class="${leftWins ? '' : 'win'}">${rightPercent}% ${POLE_NAME[right]}</span>
+          </div>
+          <div class="axis-bar" role="img" aria-label="${POLE_NAME[left]} ${leftPercent} percent, ${POLE_NAME[right]} ${rightPercent} percent">
+            <i class="l${leftWins ? ' w' : ''}" style="width:${leftPercent}%"></i>
+            <i class="r${leftWins ? '' : ' w'}"></i>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderResult(type, counts) {
+    const { char, alt, nick, group, conf } = TYPES[type];
+    const character = CHARS[char];
+    const alternatives = alt.map(key => `
+      <span class="chip char">${badge(key, 'sm')}<span class="char-name">${CHARS[key].name}</span></span>
+    `).join('');
+    const matchingTypes = typesForChar(char).map(match => typeChip(match, match === type)).join('');
+    const fanTypes = character.fan.map(match => typeChip(match, match === type)).join('');
+    const breakdown = counts
+      ? `<h3>How your answers split</h3>${axisRows(counts)}`
+      : `<p class="note">You are viewing the mapping for ${type} without taking the test.</p>`;
+
+    const result = $('#screen-result');
+    result.innerHTML = `
+      <article class="card res rise">
+        <div class="res-hero b-${char}">
+          <div class="res-id">
+            ${badge(char, 'lg')}
+            <div class="res-type-box" data-mbti-group="${group}">
+              <div class="res-type">${type}</div>
+              <div class="res-nick">${nick}</div>
+              ${groupLabel(group)}
+            </div>
+          </div>
+          <div>
+            <div class="eyebrow">Your Chiikawa match</div>
+            <div class="res-name">${character.name}</div>
+            <div class="res-jp">${character.jp}</div>
+          </div>
+          <p class="res-blurb">${character.blurb}</p>
+        </div>
+        <div class="res-body">
+          <div class="sect">
+            <div class="conf">${meter(conf)}<span>Mapping confidence: ${CONF_LABEL[conf]}</span></div>
+            <p class="note">Confidence reflects how closely the character and fan readings fit this type. It is not a statistical probability.</p>
+            ${HARD[type] ? `<p class="warn"><b>One of the hardest types to map.</b> ${HARD[type]}</p>` : ''}
+          </div>
+          <div class="sect">${breakdown}</div>
+          <div class="sect">
+            <h3>Also close to</h3>
+            <div class="chips">${alternatives}</div>
+          </div>
+          <div class="sect">
+            <h3>Types ${character.name} covers in this mapping</h3>
+            <div class="chips">${matchingTypes}</div>
+          </div>
+          <div class="sect">
+            <h3>How fans read ${character.name}</h3>
+            <div class="chips">${fanTypes}</div>
+            <p class="note">${character.note}</p>
+          </div>
+          <div class="sect">
+            <div class="row">
+              <button class="btn" type="button" id="btn-retake">Retake the test</button>
+              <button class="btn ghost" type="button" id="btn-copy">Copy my result</button>
+              <a class="btn ghost" href="#types">See all 16 types</a>
+            </div>
+            <div class="status" id="copy-status" aria-live="polite"></div>
+          </div>
+        </div>
+      </article>
+    `;
+    result.dataset.type = type;
+    localize(result);
+  }
+
+  async function copyResult() {
+    const { type } = $('#screen-result').dataset;
+    const { nick, char } = TYPES[type];
+    const text = formatResult(type, nick, CHARS[char]);
+    const status = $('#copy-status');
+
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = 'Copied to clipboard.';
+      localize(status);
+    } catch {
+      const input = document.createElement('input');
+      input.className = 'copybox';
+      input.readOnly = true;
+      input.value = text;
+      input.setAttribute('aria-label', 'Result text to copy');
+      status.replaceChildren(input);
+      localize(status);
+      input.focus();
+      input.select();
+    }
+  }
+
+  function renderTypes(lastType) {
+    const groups = GROUPS.map((group, index) => {
+      const cards = Object.entries(TYPES)
+        .filter(([, type]) => type.group === index)
+        .map(([key, { nick, char, alt, conf }]) => `
+          <button type="button" class="tcard${key === lastType ? ' me' : ''}" data-mbti-group="${index}" data-show="${key}">
+            <div class="hd"><span class="ty">${key}</span><span class="nk">${nick}</span></div>
+            <div class="who">${badge(char)}<span>${CHARS[char].name}</span></div>
+            <div class="alt">Alternative: ${alt.map(alternative => CHARS[alternative].name).join(', ')}</div>
+            <div class="conf">${meter(conf)}<span>${CONF_LABEL[conf]}</span>${key === lastType ? '<span class="you">Your result</span>' : ''}</div>
+          </button>
+        `).join('');
+      return `
+        <div class="group" data-mbti-group="${index}">
+          <h3 class="eyebrow group-heading">${group}</h3>
+          <div class="grid">${cards}</div>
+        </div>
+      `;
+    }).join('');
+    const hardMatches = Object.entries(HARD).map(([type, reason]) =>
+      `<li><b class="mono">${type} → ${CHARS[TYPES[type].char].name}.</b> ${reason}</li>`
+    ).join('');
+
+    const view = $('#view-types');
+    view.innerHTML = `
+      <div class="stack-lg">
+        <div class="stack">
+          <p class="eyebrow">16 of 16 types covered</p>
+          <h2>Every MBTI type, one Chiikawa character</h2>
+          <p class="lede">This is the final mapping behind the test. Tap a type to open its result. The meter shows mapping confidence, not a probability.</p>
+        </div>
+        ${groups}
+        <div class="card stack hard">
+          <h3>The three hardest types to map</h3>
+          <ul>${hardMatches}</ul>
+          <p class="note">These are the most speculative assignments, compared with broader Chiikawa fan analyses.</p>
+        </div>
+      </div>
+    `;
+    localize(view);
+  }
+
+  function renderCharacters() {
+    const cards = Object.entries(CHARS).map(([key, character]) => {
+      const matches = typesForChar(key);
+      const matchedChips = matches.map(type => typeChip(type, true)).join('');
+      const fanChips = character.fan.map(type => typeChip(type, matches.includes(type))).join('');
+      return `
+        <article class="card ccard">
+          <div class="chead">${badge(key, 'lg')}<div><h2>${character.name}</h2><div class="jp">${character.jp}</div></div></div>
+          <p>${character.blurb}</p>
+          <p><a class="wiki-link" href="${wikiUrl(key)}" target="_blank" rel="noopener noreferrer">View character on Fandom</a></p>
+          <div class="sect">
+            <div class="eyebrow">Types in the final mapping</div>
+            <div class="chips">${matchedChips}</div>
+          </div>
+          <div class="sect">
+            <div class="eyebrow">Types fans read for this character</div>
+            <div class="chips">${fanChips}</div>
+            <p class="note">${character.note}</p>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    const view = $('#view-characters');
+    view.innerHTML = `
+      <div class="stack-lg">
+        <div class="stack">
+          <p class="eyebrow">8 characters · 16 types</p>
+          <h2>Who covers which types</h2>
+          <p class="lede">Characters can represent more than one type where their traits overlap, so the 16 types are covered without forcing exactly two per character.</p>
+        </div>
+        ${cards}
+      </div>
+    `;
+    localize(view);
+  }
+
+  return { renderPicker, renderLast, renderTypes, renderCharacters, renderResult, copyResult };
+})();

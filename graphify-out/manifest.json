@@ -1,0 +1,56 @@
+{
+  "index.html": {
+    "mtime": 1796752610.3945525,
+    "seen": 1796752728.5725608,
+    "ast_hash": "ca606044da07c417317b248a4fe68f31",
+    "semantic_hash": "ca606044da07c417317b248a4fe68f31"
+  },
+  "scripts/analytics.js": {
+    "mtime": 1796752610.4026935,
+    "seen": 1796752728.5725448,
+    "ast_hash": "8880488bc7affa37ff996c6c9911ffaf",
+    "semantic_hash": "8880488bc7affa37ff996c6c9911ffaf"
+  },
+  "scripts/app.js": {
+    "mtime": 1796752610.3948152,
+    "seen": 1796752728.57255,
+    "ast_hash": "1b26dcf44fe8f0fb9fce172ce77eb0e9",
+    "semantic_hash": "1b26dcf44fe8f0fb9fce172ce77eb0e9"
+  },
+  "scripts/character-data.js": {
+    "mtime": 1796752610.39608,
+    "seen": 1796752728.5725527,
+    "ast_hash": "37a90cc28151d6b54dbef95eb9b66a1b",
+    "semantic_hash": "37a90cc28151d6b54dbef95eb9b66a1b"
+  },
+  "scripts/i18n.js": {
+    "mtime": 1796752504.0936031,
+    "seen": 1796752728.5725543,
+    "ast_hash": "9075f4262d4fb54fa5134ae2b912ecf7",
+    "semantic_hash": "9075f4262d4fb54fa5134ae2b912ecf7"
+  },
+  "scripts/locales/ja.js": {
+    "mtime": 1796752504.0933816,
+    "seen": 1796752728.5725553,
+    "ast_hash": "3804826295acdc3db7f444a52fda183c",
+    "semantic_hash": "3804826295acdc3db7f444a52fda183c"
+  },
+  "scripts/portraits.js": {
+    "mtime": 1796752504.0937772,
+    "seen": 1796752728.5725567,
+    "ast_hash": "af5d2366cb68df3e7d882af63d3a5d82",
+    "semantic_hash": "af5d2366cb68df3e7d882af63d3a5d82"
+  },
+  "scripts/quiz-data.js": {
+    "mtime": 1796752610.3953223,
+    "seen": 1796752728.572558,
+    "ast_hash": "ea1ce6648d421044f9d0ecf86b4629c1",
+    "semantic_hash": "ea1ce6648d421044f9d0ecf86b4629c1"
+  },
+  "scripts/views.js": {
+    "mtime": 1796752583.5262144,
+    "seen": 1796752728.5725589,
+    "ast_hash": "7dfa87a981e0aafe8e774b80ec8b68d1",
+    "semantic_hash": "7dfa87a981e0aafe8e774b80ec8b68d1"
+  }
+}
