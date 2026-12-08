@@ -1,11 +1,11 @@
-<!doctype html><html><head>
-   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KM4QRZSH"></script>
-   <script>
-     window.dataLayer = window.dataLayer || [];
-     function gtag(){dataLayer.push(arguments);}
-     gtag('js', new Date());
-   </script>
-   <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KM4QRZSH"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Chiikawa × MBTI Personality Test</title>
 <meta name="description" content="Take a 20-question, unofficial Chiikawa MBTI fan quiz, explore all 16 personality types, and learn what the four MBTI preferences mean.">
 <meta name="theme-color" content="#EEF2F8">
@@ -13,7 +13,7 @@
 <meta property="og:title" content="Chiikawa × MBTI Personality Test">
 <meta property="og:description" content="Find your MBTI-inspired Chiikawa character match and explore all 16 types. An unofficial fan interpretation."><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Hachi+Maru+Pop&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
 /* Layout: one centered column. Tabs on top (Test / All 16 types / Characters). The test is one question per screen with two large answers.
    The result opens with a band tinted in the matched character's own colour, then confidence, axis bars and alternatives. */
@@ -193,17 +193,32 @@ p{margin:0}
 .hard li{margin-bottom:8px}
 .hard ul{margin:0;padding-left:20px}
 .foot{margin-top:36px;font-size:13px;color:var(--muted);max-width:70ch}
+
+/* Language and character typography */
+:root{--font-character:'Hachi Maru Pop','Hiragino Maru Gothic ProN','Yu Gothic',var(--font-display)}
+.brand-name,.res-name,.res-jp,.chead h2,.chead .jp,.char-name,.tcard .who>span:not(.badge){font-family:var(--font-character);font-weight:400}
+.res-name{line-height:1.35;overflow-wrap:anywhere}
+.chead h2{line-height:1.4;overflow-wrap:anywhere}
+.chead>div{min-width:0}
+.language-switch{display:inline-flex;flex:none;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2)}
+.language-switch button{appearance:none;cursor:pointer;background:transparent;border:1px solid transparent;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--muted)}
+.language-switch button[aria-pressed="true"]{background:var(--surface);color:var(--fg);border-color:var(--line)}
+:root[lang="ja"]{--font-body:'DM Sans','Hiragino Sans','Yu Gothic',Meiryo,system-ui,sans-serif}
+:root[lang="ja"] .eyebrow,:root[lang="ja"] .res-nick{letter-spacing:.02em}
+:root[lang="ja"] #q-axis{font-family:var(--font-body)}
+@media(max-width:559px){.top{gap:10px}.brand{order:0}.language-switch{order:1;margin-left:auto}.tabs{order:2;width:100%}.tabs a{padding:7px 10px}.card{padding:20px}.card.res{padding:0}}
 </style>
 
 <div class="shell">
   <header class="top">
-    <a class="brand" href="#test"><span class="brand-mark" aria-hidden="true">ち</span><span>Chiikawa <b>×</b> MBTI</span></a>
+    <a class="brand" href="#test"><span class="brand-mark" aria-hidden="true">ち</span><span><span class="brand-name">Chiikawa</span> <b>×</b> MBTI</span></a>
     <nav class="tabs" aria-label="Sections">
       <a href="#test" data-view="test">Test</a>
       <a href="#types" data-view="types">All 16 types</a>
       <a href="#characters" data-view="characters">Characters</a>
       <a href="#mbti-guide" data-view="mbti-guide">Understanding MBTI</a>
     </nav>
+    <div class="language-switch" role="group" aria-label="Language / 言語"><button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button></div>
   </header>
 
   <main>
@@ -330,7 +345,291 @@ function typesForChar(key){
   const $ = s => document.querySelector(s);
   const VIEWS = ['test','types','characters','mbti-guide'];
   const STORE_KEY = 'chiikawa-mbti-last';
-  let picks = [], order = [], idx = 0, lastType = null;
+  let picks = [], order = [], idx = 0, lastType = null, pendingAnswer = false, answerTimer = null;
+
+  const LANG_KEY = 'chiikawa-mbti-lang';
+  let lang = 'en';
+  try { const saved = localStorage.getItem(LANG_KEY); lang = ['en','ja'].includes(saved) ? saved : (navigator.language.toLowerCase().startsWith('ja') ? 'ja' : 'en'); }
+  catch(e) { lang = navigator.language.toLowerCase().startsWith('ja') ? 'ja' : 'en'; }
+  const JA = {
+  "You finish your day with energy to spare. What sounds better?": "一日の予定が終わっても、まだ元気が残っています。どちらが魅力的ですか？",
+  "Text a few friends and go out somewhere.": "友だちに連絡して、どこかへ出かける。",
+  "Head home for a quiet evening to yourself.": "家に帰って、一人で静かな夜を過ごす。",
+  "When you learn something new, you prefer": "新しいことを学ぶとき、どちらが好きですか？",
+  "Clear steps and concrete examples.": "具体的な例や、わかりやすい手順から学ぶ。",
+  "The big idea first, then the details.": "まず全体像をつかんでから、細かい部分を学ぶ。",
+  "A friend made a mistake and asks for your advice. You first": "友だちが失敗して、あなたに相談してきました。まず何をしますか？",
+  "Point out what went wrong and how to fix it.": "何が問題だったか、どう改善できるかを伝える。",
+  "Reassure them and check how they are feeling.": "安心させて、どんな気持ちかを聞く。",
+  "Before a trip, you usually": "旅行の前、普段はどうしますか？",
+  "Plan the schedule and book things ahead.": "スケジュールを立て、予約も先に済ませる。",
+  "Pick a direction and see what happens.": "大まかな行き先だけ決めて、あとは成り行きに任せる。",
+  "At a party where you only know one person, you": "知り合いが一人しかいないパーティーでは、どうしますか？",
+  "Wander over and talk to new people.": "自分から新しい人に話しかける。",
+  "Stay close to the one person you know.": "知っている人のそばにいる。",
+  "When a friend describes a problem, you tend to notice": "友だちが悩みを話すとき、どちらに注目しがちですか？",
+  "The specific facts of what happened.": "実際に何が起きたかという具体的な事実。",
+  "The pattern or what it might mean overall.": "背景にある共通点や、全体として何を意味するか。",
+  "On a tough decision, you weigh most": "難しい決断をするとき、より重視するのは？",
+  "Logic and consistency.": "論理性や一貫性。",
+  "How it affects the people involved.": "関わる人たちへの影響。",
+  "Your desk or room is usually": "あなたの机や部屋は、普段どんな状態ですか？",
+  "Arranged, with a place for everything.": "整理整頓されていて、物の定位置がある。",
+  "A creative mess that works for you.": "少し散らかっていても、自分には使いやすい。",
+  "Something exciting happens to you. You": "とてもうれしいことが起きたら、どうしますか？",
+  "Tell people right away.": "すぐに誰かに話す。",
+  "Keep it to yourself for a while and enjoy it first.": "しばらく自分だけの喜びとして味わう。",
+  "You trust more": "どちらをより信頼しますか？",
+  "What has worked before.": "過去にうまくいった方法。",
+  "A hunch about what could work.": "うまくいきそうだという直感。",
+  "You would rather be seen as": "周りからどんな人だと思われたいですか？",
+  "Fair and competent.": "公平で有能な人。",
+  "Kind and understanding.": "優しくて理解のある人。",
+  "With a deadline, you": "締め切りがあるとき、どうしますか？",
+  "Finish early so you can relax.": "早めに終わらせて、ゆっくりする。",
+  "Work best with a last-minute rush.": "締め切り直前の集中力で一気に仕上げる。",
+  "You think best by": "どんなときに考えがまとまりやすいですか？",
+  "Talking it through out loud with someone.": "誰かと話しながら考えるとき。",
+  "Thinking alone, in your head or on paper.": "一人で頭の中や紙の上で考えるとき。",
+  "In a story or conversation, you enjoy": "物語や会話で、どちらを楽しみますか？",
+  "Realistic details.": "現実味のある細かな描写。",
+  "Imaginative what-ifs.": "「もしも」を想像すること。",
+  "In an argument, you are more bothered by": "意見がぶつかったとき、より気になるのは？",
+  "Illogical points.": "話の筋が通っていないこと。",
+  "Hurt feelings or a harsh tone.": "傷ついた気持ちや、きつい言い方。",
+  "A plan changes at the last minute. It feels": "直前に予定が変わったら、どう感じますか？",
+  "Stressful. You prefer things settled.": "落ち着かない。予定は決まっていてほしい。",
+  "Fun. You adapt easily.": "楽しい。変化にも柔軟に対応できる。",
+  "A free Saturday with no plans sounds": "何の予定もない土曜日。どう感じますか？",
+  "A bit empty unless someone is around.": "誰かと過ごさないと、少し物足りない。",
+  "Like a treat.": "自分へのごほうびのように感じる。",
+  "You would call yourself more": "自分はどちらに近いと思いますか？",
+  "Practical and down to earth.": "現実的で、地に足がついている。",
+  "Curious about abstract ideas.": "抽象的な考えや発想に興味がある。",
+  "Someone is upset over a small thing. Your instinct is to": "誰かが小さなことで落ち込んでいます。自然にしたくなるのは？",
+  "Help them solve it.": "解決できるように手助けする。",
+  "Sit with them and listen.": "そばにいて話を聞く。",
+  "You like to": "どちらのほうが好きですか？",
+  "Decide and move on.": "決めてから、次に進む。",
+  "Keep your options open as long as possible.": "できるだけ長く選択肢を残しておく。",
+  "Chiikawa": "ちいかわ",
+  "Both types are supported by fan interpretations.": "どちらのタイプもファンの解釈に見られます。",
+  "Sensitive, gentle, emotionally expressive and compassionate. Often fearful but finds courage when protecting loved ones.": "繊細で優しく、感情豊かで思いやりがある。怖がりな一面もあるけれど、大切な仲間を守るときには勇気を振りしぼります。",
+  "Hachiware": "ハチワレ",
+  "All three are supported by fan interpretations.": "3つのタイプすべてがファンの解釈に見られます。",
+  "Sociable, optimistic, curious, encouraging and generous. Brings people together and sees possibilities even in difficult situations.": "社交的で前向き、好奇心旺盛。人を励ますのが得意で、気前もよい。仲間をつなぎ、困難な状況でも可能性を見つけます。",
+  "Usagi": "うさぎ",
+  "ESTP is the more widely supported interpretation.": "ESTPの解釈のほうが広く支持されています。",
+  "Fearless, unpredictable, independent, resourceful and spontaneous. Surprisingly clever despite chaotic behaviour.": "物怖じせず、予測不能で自由奔放。独立心が強く、機転が利きます。破天荒な行動の裏には、意外な賢さも。",
+  "Rakko": "ラッコ",
+  "INTJ is a weaker, interpretive overlap.": "INTJとの共通点は比較的少なく、解釈による部分があります。",
+  "Competent, disciplined, independent and focused on mastery. A respected leader with a caring side that isn't immediately visible.": "実力があり、自分に厳しく、独立心が強い。技を磨くことに熱心で、尊敬されるリーダー。表には出にくい思いやりも持っています。",
+  "Furuhonya": "古本屋（カニちゃん）",
+  "INFP and ISFJ are also common fan interpretations; INFJ is a plausible alternative.": "INFPやISFJという解釈もよく見られ、INFJも考えられる候補です。",
+  "Reserved, thoughtful, considerate and fond of literature. Values meaningful relationships and accepts others despite their imperfections.": "控えめで思慮深く、気配りができ、本が好き。心の通う関係を大切にし、相手の不完全なところも受け入れます。",
+  "Shisa": "シーサー",
+  "ESTJ represents the achievement-oriented side, rather than Shisa's overall personality.": "ESTJはシーサーの性格全体というより、目標達成を重視する一面を表しています。",
+  "Hardworking, responsible, respectful and persistent. Values qualifications, learning, commitment and accomplishing goals.": "努力家で責任感が強く、礼儀正しく粘り強い。資格を取ることや学ぶこと、約束を守ること、目標を達成することを大切にします。",
+  "Momonga": "モモンガ",
+  "ENTP and ESFP have stronger fan support.": "ENTPとESFPのほうがファンからの支持が強いタイプです。",
+  "Mischievous, expressive, attention-seeking, assertive and skilled at getting what they want through improvisation.": "いたずら好きで感情表現が豊か。注目されることが好きで、自己主張も強く、機転を利かせて欲しいものを手に入れます。",
+  "Kurimanju": "くりまんじゅう",
+  "INTP is a weaker overlap based on independence and reserved thinking.": "INTPとの共通点は、独立心や内省的な思考に基づく比較的弱いものです。",
+  "Relaxed, independent, observant, practical and quietly caring. Enjoys personal freedom and does not need constant social interaction.": "のんびりしていて独立心が強く、観察力があり現実的。さりげない優しさも持っています。自由な時間を楽しみ、いつも誰かと一緒にいる必要はありません。",
+  "Architect": "建築家",
+  "Logician": "論理学者",
+  "Commander": "指揮官",
+  "Debater": "討論者",
+  "Advocate": "提唱者",
+  "Mediator": "仲介者",
+  "Protagonist": "主人公",
+  "Campaigner": "運動家",
+  "Logistician": "管理者",
+  "Defender": "擁護者",
+  "Executive": "幹部",
+  "Consul": "領事",
+  "Virtuoso": "巨匠",
+  "Adventurer": "冒険家",
+  "Entrepreneur": "起業家",
+  "Entertainer": "エンターテイナー",
+  "Extraversion": "外向",
+  "Introversion": "内向",
+  "Sensing": "感覚",
+  "Intuition": "直観",
+  "Thinking": "思考",
+  "Feeling": "感情",
+  "Judging": "判断",
+  "Perceiving": "知覚",
+  "Energy": "エネルギーの向き",
+  "Information": "情報の受け取り方",
+  "Decisions": "意思決定",
+  "Lifestyle": "生活スタイル",
+  "Analysts · NT": "分析家 · NT",
+  "Diplomats · NF": "外交官 · NF",
+  "Sentinels · SJ": "番人 · SJ",
+  "Explorers · SP": "探検家 · SP",
+  "Low": "低い",
+  "Medium": "中程度",
+  "High": "高い",
+  "Very high": "とても高い",
+  "Rakko shows self-discipline, competence, independence and a drive for mastery. There is limited evidence of the abstract, long-term thinking associated with INTJs.": "ラッコには自制心、実力、独立心、技を極めようとする姿勢が見られます。ただし、INTJに関連する抽象的・長期的な思考を示す描写は限られています。",
+  "Kurimanju shares the independent, internally oriented thinking of ISTP but has fewer demonstrated abstract interests. Usagi is another possibility because of their unconventional problem-solving.": "くりまんじゅうにはISTPにも見られる独立心や内向的な思考がありますが、抽象的な関心を示す描写は少なめです。独創的な問題解決が得意なうさぎも候補です。",
+  "Shisa is goal-oriented, dedicated and respects established systems. However, Shisa's considerate nature is more often read as ISFJ or ESFJ.": "シーサーは目標志向で努力家、既存の仕組みを尊重します。ただし、思いやりのある性格はISFJやESFJと解釈されることのほうが多いです。",
+  "Test": "診断",
+  "All 16 types": "全16タイプ",
+  "Characters": "キャラクター",
+  "Understanding MBTI": "MBTIを知る",
+  "Sections": "メニュー",
+  "20 questions · about 3 minutes": "全20問 · 約3分",
+  "Which Chiikawa character matches your personality?": "あなたの性格にぴったりなちいかわキャラクターは？",
+  "Answer 20 everyday either/or questions. You get your MBTI type, then the character it maps to, with how confident that match is and who comes second.": "日常の20問の二択に答えて、あなたのMBTIタイプと相性のよいちいかわキャラクターを見つけよう！ マッチングの確からしさや、次に近いキャラクターもわかります。",
+  "Start the test": "診断スタート",
+  "Already know your type?": "自分のタイプを知っている方へ",
+  "Tap it to see its character match without taking the test.": "タイプを選ぶと、診断を受けずにキャラクターとの対応を見ることができます。",
+  "Back": "戻る",
+  "Keys: 1 or A, 2 or B, left arrow to go back": "キーボード操作：1 または A、2 または B、← で戻る",
+  "Unofficial fan interpretations, built from the characters' official descriptions, Personality Database votes and Japanese fan MBTI analyses. These are not MBTI types confirmed by Nagano, and this page is not affiliated with the official Chiikawa brand. The badges are plain initials, not drawings of the characters.": "キャラクターの公式紹介、Personality Databaseの投票、日本のファンによるMBTI考察を参考にした非公式のファン解釈です。ナガノさんが公表したMBTIタイプではなく、ちいかわ公式とは関係ありません。バッジはキャラクターのイラストではなく、名前の頭文字です。",
+  "Your last result": "前回の診断結果",
+  "View": "見る",
+  "Your Chiikawa match": "あなたにぴったりのキャラクター",
+  "Confidence reflects how closely the character and fan readings fit this type. It is not a statistical probability.": "確からしさは、キャラクターの特徴やファンの解釈がそのタイプにどの程度合うかを示しています。統計的な確率ではありません。",
+  "One of the hardest types to map.": "特に対応づけが難しいタイプです。",
+  "How your answers split": "回答のバランス",
+  "Also close to": "次に近いキャラクター",
+  "Retake the test": "もう一度診断する",
+  "Copy my result": "結果をコピー",
+  "See all 16 types": "全16タイプを見る",
+  "Copied to clipboard.": "クリップボードにコピーしました。",
+  "Result text to copy": "コピーする診断結果",
+  "16 of 16 types covered": "全16タイプに対応",
+  "Every MBTI type, one Chiikawa character": "MBTIの16タイプとちいかわキャラクター",
+  "This is the final mapping behind the test. Tap a type to open its result. The meter shows mapping confidence, not a probability.": "診断で使用するタイプとキャラクターの対応一覧です。タイプを選ぶと結果を表示できます。メーターは対応の確からしさを表し、確率ではありません。",
+  "Your result": "あなたの結果",
+  "The three hardest types to map": "特に対応づけが難しい3タイプ",
+  "These are the most speculative assignments, compared with broader Chiikawa fan analyses.": "ちいかわのファンによる幅広い考察と比べても、特に推測の要素が大きい組み合わせです。",
+  "8 characters · 16 types": "8キャラクター · 16タイプ",
+  "Who covers which types": "キャラクターとタイプの対応",
+  "Characters can represent more than one type where their traits overlap, so the 16 types are covered without forcing exactly two per character.": "キャラクターの特徴が複数のタイプと重なることもあります。各キャラクターを2タイプずつに固定せず、全16タイプをカバーしています。",
+  "Types in the final mapping": "この診断で対応するタイプ",
+  "Types fans read for this character": "ファンが考察するタイプ",
+  "A friendly introduction": "やさしい入門ガイド",
+  "MBTI is a personality preference framework. It describes four pairs of preferences and combines them into a four-letter type, such as INFP or ESTJ. This guide explains the basics behind the letters used in this fan quiz.": "MBTIは性格の好みや傾向を理解するための枠組みです。4つの指標の組み合わせから、INFPやESTJなどの4文字のタイプが決まります。このガイドでは、ファン診断で使われる文字の基本を紹介します。",
+  "What does MBTI mean?": "MBTIとは？",
+  "MBTI stands for Myers-Briggs Type Indicator. It is a framework that groups personality preferences into 16 four-letter types. Each letter comes from one of four preference pairs.": "MBTIはMyers-Briggs Type Indicator（マイヤーズ＝ブリッグス・タイプ指標）の略です。性格の傾向を16種類の4文字のタイプで表す枠組みで、各文字は4つの対になる指標から選ばれます。",
+  "People sometimes use MBTI as a vocabulary for reflecting on how they communicate, notice information, make decisions and organise everyday life. It is not a complete description of a person, and a type should not be treated as a fixed identity.": "MBTIは、コミュニケーションや情報の受け取り方、意思決定、日常生活の過ごし方を振り返るための言葉として使われることがあります。人のすべてを説明できるわけではなく、タイプを固定的なアイデンティティと考えるべきではありません。",
+  "The four preference pairs": "4つの指標",
+  "Where you tend to direct your energy": "エネルギーをどこに向けるか",
+  "Extraversion (E)": "外向（E）",
+  "Introversion (I)": "内向（I）",
+  "Often enjoys engaging with people, activity and the outer world.": "人との交流や活動、外の世界との関わりを楽しむ傾向があります。",
+  "Often prefers reflection, quieter settings and time to process internally.": "内省や静かな環境、自分の中で考えを整理する時間を好む傾向があります。",
+  "How you tend to take in information": "情報をどう受け取るか",
+  "Sensing (S)": "感覚（S）",
+  "Intuition (N)": "直観（N）",
+  "Often focuses on concrete information, details and what can be observed.": "具体的な情報や細部、実際に観察できることに注目する傾向があります。",
+  "Often focuses on patterns, possibilities and connections between ideas.": "共通点や可能性、考え同士のつながりに注目する傾向があります。",
+  "What you tend to prioritise when deciding": "意思決定で何を重視するか",
+  "Thinking (T)": "思考（T）",
+  "Feeling (F)": "感情（F）",
+  "Often gives more weight to logic, consistency and impersonal criteria.": "論理性、一貫性、客観的な基準を重視する傾向があります。",
+  "Often gives more weight to values, people and the likely human impact.": "価値観や人との関係、人に与える影響を重視する傾向があります。",
+  "How you tend to approach plans and the outside world": "予定や外の世界にどう向き合うか",
+  "Judging (J)": "判断（J）",
+  "Perceiving (P)": "知覚（P）",
+  "Often likes structure, decisions and having things settled.": "計画性や決断、物事が決まっている状態を好む傾向があります。",
+  "Often likes flexibility, options and adapting as things unfold.": "柔軟性や選択肢を大切にし、状況に応じて対応することを好む傾向があります。",
+  "These are broad descriptions, not rules. For example, Introversion does not automatically mean shyness, and Feeling does not mean being more emotional or less logical.": "あくまで大まかな傾向であり、決まりではありません。たとえば、内向型だからといって人見知りとは限らず、感情型だからといって感情的で論理性に欠けるわけではありません。",
+  "How do the 16 types work?": "16タイプはどう決まる？",
+  "One preference from each pair creates a four-letter combination. For example, INFP combines Introversion, Intuition, Feeling and Perceiving. There are 16 possible combinations.": "4つの指標からそれぞれ一方を選ぶと、4文字の組み合わせになります。たとえばINFPは内向・直観・感情・知覚の組み合わせです。全部で16通りあります。",
+  "NT · Analysts": "NT · 分析家",
+  "NF · Diplomats": "NF · 外交官",
+  "SJ · Sentinels": "SJ · 番人",
+  "SP · Explorers": "SP · 探検家",
+  "Often described through ideas, systems and logical problem-solving.": "発想や仕組み、論理的な問題解決が特徴とされます。",
+  "Often described through values, meaning and understanding people.": "価値観や意味、人への理解が特徴とされます。",
+  "Often described through practicality, reliability and organisation.": "実用性や信頼性、計画性が特徴とされます。",
+  "Often described through flexibility, action and responding to the present.": "柔軟性や行動力、目の前の状況への対応が特徴とされます。",
+  "These group labels are popular shorthand used in many MBTI-style summaries; they are not extra letters in your type.": "これらのグループ名はMBTI風の解説でよく使われる分類名であり、タイプに追加される文字ではありません。",
+  "How this Chiikawa quiz uses MBTI": "このちいかわ診断でのMBTIの使い方",
+  "This site asks 20 original either/or questions about everyday preferences. There are five questions for each preference pair. Your answers are counted to produce a four-letter result, which is then connected to one Chiikawa character in the site's fan-made mapping.": "このサイトでは、日常の好みについてオリジナルの二択問題を20問出題します。4つの指標ごとに5問あり、回答を集計して4文字のタイプを出します。その結果をファン独自の対応表に基づいて、ちいかわキャラクター1人と結びつけます。",
+  "The character matches are interpretive fan comparisons, not official character typings. A character can share traits with several types, and the final one-character mapping is a playful way to present the results rather than a scientific conclusion.": "キャラクターとの対応はファンによる解釈であり、公式のタイプ設定ではありません。複数のタイプに共通する特徴を持つキャラクターもいます。1人のキャラクターに対応づけるのは結果を楽しく紹介するためで、科学的な結論ではありません。",
+  "Take the 20-question test": "全20問の診断を受ける",
+  "Explore all 16 types": "全16タイプを見る",
+  "What MBTI can and cannot tell you": "MBTIでわかること・わからないこと",
+  "It can be a reflection prompt.": "自分を振り返るきっかけになります。",
+  "The preference pairs may help you think about what feels comfortable or natural in different situations.": "さまざまな場面で、自分にとって何が心地よく自然なのかを考えるヒントになります。",
+  "It is not a diagnosis.": "医学的・心理学的な診断ではありません。",
+  "MBTI does not diagnose mental-health conditions or measure someone's worth, ability or potential.": "MBTIは心の病気を診断したり、人の価値や能力、可能性を測定したりするものではありません。",
+  "People are more complex than four letters.": "人は4文字では表しきれません。",
+  "Your behaviour can change with context, experience, culture and circumstances.": "行動は状況や経験、文化、環境によって変わります。",
+  "Results are not definitive.": "結果は絶対的なものではありません。",
+  "Different questionnaires or a different day can lead to a different result. Treat this quiz as entertainment and self-reflection, not a validated assessment.": "質問票や受ける日が違えば、結果が変わることもあります。この診断は検証済みの心理検査ではなく、娯楽や自己理解のきっかけとして楽しんでください。",
+  "This website is an unofficial fan project and is not affiliated with, endorsed by, or sponsored by the Myers-Briggs Company or the official Chiikawa brand.": "このサイトは非公式のファンプロジェクトです。The Myers-Briggs Companyやちいかわ公式とは関係がなく、公認・協賛を受けているものでもありません。",
+  "Chiikawa × MBTI Personality Test": "ちいかわ × MBTI 性格診断",
+  "Take a 20-question, unofficial Chiikawa MBTI fan quiz, explore all 16 personality types, and learn what the four MBTI preferences mean.": "全20問の非公式ちいかわMBTI診断。16タイプのキャラクター対応や、MBTIの4つの指標を楽しく学べます。",
+  "Find your MBTI-inspired Chiikawa character match and explore all 16 types. An unofficial fan interpretation.": "MBTIをヒントに、あなたにぴったりなちいかわキャラクターを見つけよう。全16タイプを紹介する非公式ファン診断です。"
+};
+  const originalText = new WeakMap(), originalAttrs = new WeakMap();
+  const names = Object.values(CHARS).map(c => c.name);
+  function jaName(name){ return JA[name] || name; }
+  function localString(s){
+    if(lang !== 'ja') return s;
+    if(Object.hasOwn(JA,s)) return JA[s];
+    let m;
+    if((m = s.match(/^Question (\d+) of (\d+)$/))) return `全${m[2]}問中 ${m[1]}問目`;
+    if((m = s.match(/^Show result for (\w+)$/))) return `${m[1]}の結果を見る`;
+    if((m = s.match(/^Mapping confidence: (.+)$/))) return `マッチングの確からしさ：${JA[m[1]] || m[1]}`;
+    if((m = s.match(/^You are viewing the mapping for (\w+) without taking the test\.$/))) return `診断を受けずに${m[1]}の対応結果を表示しています。`;
+    if((m = s.match(/^Types (.+) covers in this mapping$/))) return `この診断で${jaName(m[1])}に対応するタイプ`;
+    if((m = s.match(/^How fans read (.+)$/))) return `ファンが考察する${jaName(m[1])}のタイプ`;
+    if((m = s.match(/^Alternative: (.+)$/))) return `別の候補：${m[1].split(', ').map(jaName).join('、')}`;
+    if((m = s.match(/^([A-Z]{4}) → (.+)\.$/))) return `${m[1]} → ${jaName(m[2])}。`;
+    if((m = s.match(/^· (.+)$/))) return `· ${jaName(m[1])}`;
+    if((m = s.match(/^(.+) (\d+)%$/))) return `${JA[m[1]] || m[1]} ${m[2]}%`;
+    if((m = s.match(/^(\d+)% (.+)$/))) return `${m[1]}% ${JA[m[2]] || m[2]}`;
+    if((m = s.match(/^(.+) (\d+) percent, (.+) (\d+) percent$/))) return `${JA[m[1]] || m[1]} ${m[2]}%、${JA[m[3]] || m[3]} ${m[4]}%`;
+    return s;
+  }
+  function localize(root){
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while((node = walker.nextNode())){
+      if(!originalText.has(node)) originalText.set(node, node.nodeValue);
+      const original = originalText.get(node);
+      const trimmed = original.trim();
+      if(trimmed){
+        let translated = localString(trimmed);
+        // The small secondary label shows the other language, not a duplicate name.
+        if(node.parentElement.matches('.res-jp,.chead .jp') && lang === 'ja'){
+          const c = Object.values(CHARS).find(x => x.jp === trimmed);
+          if(c) translated = c.name;
+        }
+        node.nodeValue = original.replace(trimmed,translated);
+      }
+    }
+    const elements = [...root.querySelectorAll('[aria-label]')];
+    if(root.hasAttribute('aria-label')) elements.push(root);
+    elements.forEach(el => {
+      if(!originalAttrs.has(el)) originalAttrs.set(el,el.getAttribute('aria-label'));
+      el.setAttribute('aria-label',localString(originalAttrs.get(el)));
+    });
+  }
+  const metaOriginal = [...document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"]')].map(el=>[el,el.content]);
+  const titleOriginal = document.title;
+  function applyLanguage(){
+    document.documentElement.lang = lang;
+    document.title = localString(titleOriginal);
+    metaOriginal.forEach(([el,s])=>el.content=localString(s));
+    document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+    localize($('.shell'));
+  }
+  function setLanguage(next){
+    if(!['en','ja'].includes(next)) return;
+    lang = next;
+    try{localStorage.setItem(LANG_KEY,lang);}catch(e){}
+    applyLanguage();
+  }
+
 
   function loadLast(){ try{ const v = localStorage.getItem(STORE_KEY); if(v && TYPES[v]) lastType = v; }catch(e){} }
   function saveLast(t){ lastType = t; try{ localStorage.setItem(STORE_KEY, t); }catch(e){} }
@@ -368,17 +667,20 @@ function typesForChar(key){
   /* ---------- start ---------- */
   function renderPicker(){
     $('#picker').innerHTML = Object.keys(TYPES).map(t => '<button type="button" data-type="'+t+'" aria-label="Show result for '+t+'">'+t+'</button>').join('');
+    localize($('#picker'));
   }
   function renderLast(){
     const box = $('#last-result');
     if(!lastType){ box.hidden = true; return; }
     const t = TYPES[lastType], c = CHARS[t.char];
     box.hidden = false;
-    box.innerHTML = '<div class="last">'+badge(t.char)+'<div class="grow"><div class="eyebrow">Your last result</div><div><span class="mono">'+lastType+'</span> · '+c.name+'</div></div><button class="btn ghost" type="button" data-show="'+lastType+'">View</button></div>';
+    box.innerHTML = '<div class="last">'+badge(t.char)+'<div class="grow"><div class="eyebrow">Your last result</div><div><span class="mono">'+lastType+'</span> · '+'<span class="char-name">'+c.name+'</span></div></div><button class="btn ghost" type="button" data-show="'+lastType+'">View</button></div>';
+    localize(box);
   }
 
   /* ---------- quiz ---------- */
   function startQuiz(){
+    clearTimeout(answerTimer); pendingAnswer = false;
     picks = []; idx = 0;
     order = QUESTIONS.map(() => Math.random() < 0.5);
     showScreen('quiz');
@@ -401,16 +703,20 @@ function typesForChar(key){
     $('#btn-back').disabled = idx === 0;
     const card = $('#q-card');
     card.classList.remove('rise'); void card.offsetWidth; card.classList.add('rise');
+    localize($('#screen-quiz'));
   }
   function choose(pole){
+    if(pendingAnswer || idx >= QUESTIONS.length) return;
+    pendingAnswer = true;
     picks[idx] = pole;
     document.querySelectorAll('#q-opts .opt').forEach(b => b.classList.toggle('sel', b.dataset.pole === pole));
-    setTimeout(function(){
+    answerTimer = setTimeout(function(){
+      pendingAnswer = false;
       idx += 1;
       if(idx >= QUESTIONS.length){ finish(); } else { renderQuestion(); }
     }, 160);
   }
-  function back(){ if(idx > 0){ idx -= 1; renderQuestion(); } }
+  function back(){ if(!pendingAnswer && idx > 0){ idx -= 1; renderQuestion(); } }
   function finish(){
     const r = scoreAnswers(picks.slice(0, QUESTIONS.length));
     saveLast(r.type);
@@ -431,7 +737,7 @@ function typesForChar(key){
   function showResult(type, counts){
     const t = TYPES[type], c = CHARS[t.char];
     const others = typesForChar(t.char);
-    const altHTML = t.alt.map(a => '<span class="chip char">'+badge(a,'sm')+CHARS[a].name+'</span>').join('');
+    const altHTML = t.alt.map(a => '<span class="chip char">'+badge(a,'sm')+'<span class="char-name">'+CHARS[a].name+'</span></span>').join('');
     const coverHTML = others.map(o => '<span class="chip mono'+(o===type?' on':'')+'">'+o+'</span>').join('');
     const fanHTML = c.fan.map(o => '<span class="chip mono'+(o===type?' on':'')+'">'+o+'</span>').join('');
     let html = '<article class="card res rise">'+
@@ -456,22 +762,23 @@ function typesForChar(key){
       '</div></article>';
     $('#screen-result').innerHTML = html;
     $('#screen-result').dataset.type = type;
+    localize($('#screen-result'));
     showScreen('result');
     if(location.hash !== '#test') location.hash = '#test';
   }
   function copyResult(){
     const type = $('#screen-result').dataset.type, t = TYPES[type], c = CHARS[t.char];
-    const text = 'I got '+type+' ('+t.nick+'). My Chiikawa match: '+c.name+' ('+c.jp+').';
+    const text = lang === 'ja' ? `私の診断結果は${type}（${JA[t.nick]}）！ ぴったりのちいかわキャラクターは${jaName(c.name)}です。` : 'I got '+type+' ('+t.nick+'). My Chiikawa match: '+c.name+' ('+c.jp+').';
     const status = $('#copy-status');
     const fallback = function(){
       status.textContent = '';
       const inp = document.createElement('input');
       inp.className = 'copybox'; inp.readOnly = true; inp.value = text; inp.setAttribute('aria-label','Result text to copy');
-      status.appendChild(inp); inp.focus(); inp.select();
+      status.appendChild(inp); localize(status); inp.focus(); inp.select();
     };
     try{
       if(!navigator.clipboard) return fallback();
-      navigator.clipboard.writeText(text).then(function(){ status.textContent = 'Copied to clipboard.'; }, fallback);
+      navigator.clipboard.writeText(text).then(function(){ status.textContent = 'Copied to clipboard.'; localize(status); }, fallback);
     }catch(e){ fallback(); }
   }
 
@@ -494,6 +801,7 @@ function typesForChar(key){
       ['INTJ','INTP','ESTJ'].map(k => '<li><b class="mono">'+k+' → '+CHARS[TYPES[k].char].name+'.</b> '+HARD[k]+'</li>').join('')+
       '</ul><p class="note">These are the most speculative assignments, compared with broader Chiikawa fan analyses.</p></div></div>';
     $('#view-types').innerHTML = html;
+    localize($('#view-types'));
   }
 
   /* ---------- characters ---------- */
@@ -509,6 +817,7 @@ function typesForChar(key){
     }).join('');
     html += '</div>';
     $('#view-characters').innerHTML = html;
+    localize($('#view-characters'));
   }
 
 
@@ -549,12 +858,14 @@ function typesForChar(key){
       '<p class="note">This website is an unofficial fan project and is not affiliated with, endorsed by, or sponsored by the Myers-Briggs Company or the official Chiikawa brand.</p></article>'+
       '</div>';
     $('#view-mbti-guide').innerHTML = html;
+    localize($('#view-mbti-guide'));
   }
 
   /* ---------- events ---------- */
   document.addEventListener('click', function(e){
     const t = e.target.closest('button, a');
     if(!t) return;
+    if(t.dataset.lang){ setLanguage(t.dataset.lang); return; }
     if(t.id === 'btn-start' || t.id === 'btn-retake'){ startQuiz(); if(location.hash !== '#test') location.hash = '#test'; return; }
     if(t.id === 'btn-back'){ back(); return; }
     if(t.id === 'btn-copy'){ copyResult(); return; }
@@ -576,6 +887,7 @@ function typesForChar(key){
   loadLast();
   renderPicker();
   route();
+  applyLanguage();
 })();
 </script>
 
