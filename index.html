@@ -89,10 +89,19 @@ p{margin:0}
 .status{font-size:14px;color:var(--muted);min-height:1.4em}
 .copybox{width:100%;max-width:420px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);color:var(--fg);font:inherit;font-size:14px}
 
-/* badges (kana disc, not a drawing of the character) */
+/* Character portraits with kana fallback */
 .badge{--s:44px;width:var(--s);height:var(--s);flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-weight:900;font-size:calc(var(--s)*.46);background:var(--bg-c);color:var(--fg-c);line-height:1}
 .badge.lg{--s:76px}
 .badge.sm{--s:30px}
+.badge{position:relative;overflow:hidden}
+.badge .portrait{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3px;opacity:0;pointer-events:none}
+.badge.has-portrait .portrait{opacity:1}
+.badge.has-portrait .kana{visibility:hidden}
+.badge.lg{--s:112px}
+.res-hero .badge.lg{--s:144px}
+.tcard .badge{--s:56px}
+.wiki-link,.foot a{color:inherit;text-underline-offset:3px}
+.wiki-link{font-size:13px;color:var(--muted)}
 .b-chiikawa{--bg-c:var(--chiikawa-bg);--fg-c:var(--chiikawa-fg)}
 .b-hachiware{--bg-c:var(--hachiware-bg);--fg-c:var(--hachiware-fg)}
 .b-usagi{--bg-c:var(--usagi-bg);--fg-c:var(--usagi-fg)}
@@ -291,7 +300,8 @@ p{margin:0}
     <section id="view-mbti-guide" hidden></section>
   </main>
 
-  <p class="foot">Unofficial fan interpretations, built from the characters' official descriptions, Personality Database votes and Japanese fan MBTI analyses. These are not MBTI types confirmed by Nagano, and this page is not affiliated with the official Chiikawa brand. The badges are plain initials, not drawings of the characters.</p>
+  <p class="foot">Unofficial fan interpretations, built from the characters' official descriptions, Personality Database votes and Japanese fan MBTI analyses. These are not MBTI types confirmed by Nagano, and this page is not affiliated with the official Chiikawa brand.</p>
+  <p class="foot" style="margin-top:8px"><span>Character artwork © Nagano / Chiikawa rights holders.</span> <a href="https://chiikawa.fandom.com/wiki/Category:Characters" target="_blank" rel="noopener noreferrer">Chiikawa Wiki (Fandom)</a> · <a href="https://www.anime-chiikawa.jp/chara.html" target="_blank" rel="noopener noreferrer">Official anime character images (fallback)</a></p>
 </div>
 
 <script>
@@ -333,6 +343,19 @@ const CHARS = {
   shisa:{name:'Shisa',jp:'シーサー',kana:'シ',fan:['ISFJ','ESTJ','ISTJ'],note:"ESTJ represents the achievement-oriented side, rather than Shisa's overall personality.",blurb:'Hardworking, responsible, respectful and persistent. Values qualifications, learning, commitment and accomplishing goals.'},
   momonga:{name:'Momonga',jp:'モモンガ',kana:'モ',fan:['ENTP','ESFP','ESTJ'],note:'ENTP and ESFP have stronger fan support.',blurb:'Mischievous, expressive, attention-seeking, assertive and skilled at getting what they want through improvisation.'},
   kurimanju:{name:'Kurimanju',jp:'くりまんじゅう',kana:'く',fan:['ISTP','INTP'],note:'INTP is a weaker overlap based on independence and reserved thinking.',blurb:'Relaxed, independent, observant, practical and quietly caring. Enjoys personal freedom and does not need constant social interaction.'}
+};
+
+/* Fandom page titles and verified official image URLs for fallback.
+   Fandom's pageimages API supplies the actual CDN URL at runtime. */
+const PORTRAITS = {
+  chiikawa:{wiki:'Chiikawa',fallback:'https://www.anime-chiikawa.jp/images/characters/bt_chara_01.png'},
+  hachiware:{wiki:'Hachiware',fallback:'https://www.anime-chiikawa.jp/images/characters/bt_chara_02.png'},
+  usagi:{wiki:'Usagi',fallback:'https://www.anime-chiikawa.jp/images/characters/bt_chara_03.png'},
+  rakko:{wiki:'Rakko',fallback:'https://www.anime-chiikawa.jp/images/characters/bt_chara_09.png'},
+  furuhonya:{wiki:'Furuhonya',fallback:'https://www.anime-chiikawa.jp/images/characters/bt_chara_12.png'},
+  shisa:{wiki:'Shisa',fallback:'https://www.anime-chiikawa.jp/images/characters/bt_chara_10.png'},
+  momonga:{wiki:'Momonga',fallback:'https://www.anime-chiikawa.jp/images/characters/bt_chara_04.png'},
+  kurimanju:{wiki:'Kuri-Manjū',fallback:'https://www.anime-chiikawa.jp/images/characters/bt_chara_05.png'}
 };
 
 /* Final mapping: every one of the 16 types gets exactly one character. conf is 4 (very high) down to 1 (low). */
@@ -384,6 +407,10 @@ function typesForChar(key){
   try { const saved = localStorage.getItem(LANG_KEY); lang = ['en','ja'].includes(saved) ? saved : (navigator.language.toLowerCase().startsWith('ja') ? 'ja' : 'en'); }
   catch(e) { lang = navigator.language.toLowerCase().startsWith('ja') ? 'ja' : 'en'; }
   const JA = {
+  "Character artwork © Nagano / Chiikawa rights holders.": "キャラクター画像の著作権はナガノさんおよびちいかわの権利者に帰属します。",
+  "Chiikawa Wiki (Fandom)": "ちいかわWiki（Fandom）",
+  "Official anime character images (fallback)": "アニメ公式キャラクター画像（代替画像）",
+  "View character on Fandom": "Fandomでキャラクターを見る",
   "You finish your day with energy to spare. What sounds better?": "一日の予定が終わっても、まだ元気が残っています。どちらが魅力的ですか？",
   "Text a few friends and go out somewhere.": "友だちに連絡して、どこかへ出かける。",
   "Head home for a quiet evening to yourself.": "家に帰って、一人で静かな夜を過ごす。",
@@ -520,7 +547,7 @@ function typesForChar(key){
   "Tap it to see its character match without taking the test.": "タイプを選ぶと、診断を受けずにキャラクターとの対応を見ることができます。",
   "Back": "戻る",
   "Keys: 1 or A, 2 or B, left arrow to go back": "キーボード操作：1 または A、2 または B、← で戻る",
-  "Unofficial fan interpretations, built from the characters' official descriptions, Personality Database votes and Japanese fan MBTI analyses. These are not MBTI types confirmed by Nagano, and this page is not affiliated with the official Chiikawa brand. The badges are plain initials, not drawings of the characters.": "キャラクターの公式紹介、Personality Databaseの投票、日本のファンによるMBTI考察を参考にした非公式のファン解釈です。ナガノさんが公表したMBTIタイプではなく、ちいかわ公式とは関係ありません。バッジはキャラクターのイラストではなく、名前の頭文字です。",
+  "Unofficial fan interpretations, built from the characters' official descriptions, Personality Database votes and Japanese fan MBTI analyses. These are not MBTI types confirmed by Nagano, and this page is not affiliated with the official Chiikawa brand.": "キャラクターの公式紹介、Personality Databaseの投票、日本のファンによるMBTI考察を参考にした非公式のファン解釈です。ナガノさんが公表したMBTIタイプではなく、ちいかわ公式とは関係ありません。",
   "Your last result": "前回の診断結果",
   "View": "見る",
   "Your Chiikawa match": "あなたにぴったりのキャラクター",
@@ -666,8 +693,50 @@ function typesForChar(key){
   function loadLast(){ try{ const v = localStorage.getItem(STORE_KEY); if(v && TYPES[v]) lastType = v; }catch(e){} }
   function saveLast(t){ lastType = t; try{ localStorage.setItem(STORE_KEY, t); }catch(e){} }
 
+  const fandomImages = Object.create(null);
+  function escapeAttr(value){return String(value).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function wikiUrl(key){return 'https://chiikawa.fandom.com/wiki/'+encodeURIComponent(PORTRAITS[key].wiki);}
   function badge(key, size){
-    return '<span class="badge b-'+key+(size?' '+size:'')+'" aria-hidden="true">'+CHARS[key].kana+'</span>';
+    const src = fandomImages[key] || PORTRAITS[key].fallback;
+    return '<span class="badge b-'+key+(size?' '+size:'')+'" aria-hidden="true"><span class="kana">'+CHARS[key].kana+'</span><img class="portrait" data-character="'+key+'" src="'+escapeAttr(src)+'" alt="" decoding="async" referrerpolicy="no-referrer"></span>';
+  }
+  // Capture image events, including dynamically rendered result and character cards.
+  document.addEventListener('load', e => {
+    if(e.target.matches && e.target.matches('img.portrait')) e.target.parentElement.classList.add('has-portrait');
+  }, true);
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if(!img.matches || !img.matches('img.portrait')) return;
+    img.parentElement.classList.remove('has-portrait');
+    const key = img.dataset.character, fallback = PORTRAITS[key].fallback;
+    if(img.getAttribute('src') !== fallback){delete fandomImages[key]; img.src = fallback;}
+  }, true);
+  async function loadFandomPortraits(){
+    const params = new URLSearchParams({action:'query',prop:'pageimages',piprop:'thumbnail|original',pithumbsize:'320',pilimit:'50',redirects:'1',format:'json',formatversion:'2',origin:'*',titles:Object.values(PORTRAITS).map(p=>p.wiki).join('|')});
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(),8000);
+    try{
+      const response = await fetch('https://chiikawa.fandom.com/api.php?'+params,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!response.ok) return;
+      const data = await response.json();
+      const pages = data.query?.pages || [];
+      for(const [key,p] of Object.entries(PORTRAITS)){
+        const title = data.query?.redirects?.find(r=>r.from===p.wiki)?.to || p.wiki;
+        const page = pages.find(x=>x.title===title);
+        const url = page?.thumbnail?.source || page?.original?.source;
+        if(!url) continue;
+        const parsed = new URL(url);
+        if(parsed.protocol!=='https:' || !['static.wikia.nocookie.net','images.wikia.com','static.fandom.com'].includes(parsed.hostname)) continue;
+        const probe = new Image();
+        probe.referrerPolicy = 'no-referrer';
+        probe.onload = () => {
+          fandomImages[key] = url;
+          document.querySelectorAll('img.portrait[data-character="'+key+'"]').forEach(img=>{img.src=url;});
+        };
+        probe.src = url;
+      }
+    }catch(e){ /* Keep official images or kana when the Wiki is unavailable. */ }
+    finally{clearTimeout(timeout);}
   }
   function groupAttr(type){
     return ' data-mbti-group="'+TYPES[type].group+'"';
@@ -854,7 +923,7 @@ function typesForChar(key){
       const c = CHARS[k], mine = typesForChar(k);
       const chips = c.fan.map(f => typeChip(f,mine.includes(f))).join('');
       return '<article class="card ccard"><div class="chead">'+badge(k,'lg')+'<div><h2>'+c.name+'</h2><div class="jp">'+c.jp+'</div></div></div>'+
-        '<p>'+c.blurb+'</p>'+
+        '<p>'+c.blurb+'</p><p><a class="wiki-link" href="'+wikiUrl(k)+'" target="_blank" rel="noopener noreferrer">View character on Fandom</a></p>'+
         '<div class="sect"><div class="eyebrow">Types in the final mapping</div><div class="chips">'+mine.map(m => typeChip(m,true)).join('')+'</div></div>'+
         '<div class="sect"><div class="eyebrow">Types fans read for this character</div><div class="chips">'+chips+'</div><p class="note">'+c.note+'</p></div></article>';
     }).join('');
@@ -931,6 +1000,7 @@ function typesForChar(key){
   renderPicker();
   route();
   applyLanguage();
+  loadFandomPortraits();
 })();
 </script>
 
