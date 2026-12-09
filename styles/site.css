@@ -12,7 +12,7 @@ img { max-width: 100%; }
 /* Layout: one centered column. The test is one question per screen with two large answers.
    The result opens with a band tinted in the matched character's own colour, then confidence, axis bars and alternatives. */
 :root{
-  --pastel-pink:#F7B8C8; --baby-blue:#A9D5ED;
+  --cream:#FFF8EC; --pastel-pink:#F7B8C8; --baby-blue:#A9D5ED;
   --butter-yellow:#F9DF83; --lavender:#D9C3E9; --sage-green:#B9D8B5;
   --bg:#D1E3BB; --surface:#FAFCF5; --surface-2:#EDF4E5;
   --fg:#332536; --muted:#655266; --line:#C6D7B7; --line-strong:#74856A;
@@ -32,11 +32,10 @@ img { max-width: 100%; }
   --kurimanju-bg:#E4CDAA; --kurimanju-fg:#574124;
 }
 :root[data-theme="dark"]{
-  --bg:#577F8F; --surface:#FAF9FB; --surface-2:#E9EAF0;
-  --fg:#2A292B; --muted:#454A5B; --canvas-ink:#09090A;
-  --accent:#747D99; --accent-ink:#111115; --accent-soft:#B4B6C2;
-  --accent-strong:#41485D; --line:var(--accent-soft); --line-strong:var(--accent);
-  --focus:var(--canvas-ink);
+  --bg:#221B27; --surface:#2D2432; --surface-2:#392D3D;
+  --fg:var(--cream); --muted:#D4C1D5; --line:#554259; --line-strong:#846B84;
+  --accent-soft:#4B2D3C; --accent-strong:var(--pastel-pink); --focus:var(--baby-blue);
+  color-scheme:dark;
 }
 
 *{box-sizing:border-box}
@@ -73,7 +72,7 @@ button{font:inherit;color:inherit}
   border:1px solid var(--line-strong);border-radius:50%;background:var(--surface);cursor:pointer;
 }
 .theme-toggle:hover{border-color:#9D6B24}
-.theme-toggle[aria-pressed="true"]{background:var(--accent-strong);border-color:var(--accent-soft)}
+.theme-toggle[aria-pressed="true"]{background:#412C4B;border-color:#BE91DA}
 .theme-star{
   --star-shape:path("M18 2 C21 2 24 8 26 11 C27 12 33 11 34.5 14.5 C36 18 31.5 22 30.5 24 C30 26 33 31 30 33 C27 35.5 21 31 18 31 C15 31 9 35.5 6 33 C3 31 6 26 5.5 24 C4.5 22 0 18 1.5 14.5 C3 11 9 12 10 11 C12 8 15 2 18 2 Z");
   --star-fill:var(--butter-yellow);
@@ -319,6 +318,10 @@ a.btn{text-decoration:none}
 [data-mbti-group="1"]{--mbti-bg:var(--sage-green);--mbti-fg:#284C33;--mbti-line:#7C9C79;--mbti-accent:#4A7049}
 [data-mbti-group="2"]{--mbti-bg:var(--baby-blue);--mbti-fg:#20465E;--mbti-line:#729EBA;--mbti-accent:#376A87}
 [data-mbti-group="3"]{--mbti-bg:var(--butter-yellow);--mbti-fg:#543D15;--mbti-line:#B79B54;--mbti-accent:#83651B}
+:root[data-theme="dark"] [data-mbti-group="0"]{--mbti-bg:#443451;--mbti-fg:var(--lavender);--mbti-line:#8B7299;--mbti-accent:#C7A4DC}
+:root[data-theme="dark"] [data-mbti-group="1"]{--mbti-bg:#303F34;--mbti-fg:var(--sage-green);--mbti-line:#718776;--mbti-accent:#9FCB9B}
+:root[data-theme="dark"] [data-mbti-group="2"]{--mbti-bg:#283D4D;--mbti-fg:var(--baby-blue);--mbti-line:#597F97;--mbti-accent:#8EBEDB}
+:root[data-theme="dark"] [data-mbti-group="3"]{--mbti-bg:#483B2A;--mbti-fg:var(--butter-yellow);--mbti-line:#8F794C;--mbti-accent:#E2BF6B}
 .mbti-label{display:inline-flex;align-items:center;gap:7px;width:fit-content;max-width:100%;padding:5px 10px;border:1px solid var(--mbti-line);border-radius:999px;background:var(--mbti-bg);color:var(--mbti-fg);font-family:var(--font-body);font-size:12px;font-weight:700;line-height:1.4}
 .mbti-label::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--mbti-accent)}
 .picker button[data-mbti-group]{background:var(--mbti-bg);color:var(--mbti-fg);border-color:var(--mbti-line)}
@@ -526,20 +529,6 @@ a.btn{text-decoration:none}
 }
 .compat-invite > .sect { flex:1 1 270px; gap:4px; }
 .compat-invite .btn { background:var(--surface); }
-
-/* Small text directly on the blue page needs more contrast than text on cards. */
-:root[data-theme="dark"] :is(
-  .brand, .brand b, .tabs a:not(:hover,[aria-current="page"]),
-  .lede, .qtop, .qfoot, .qfoot .linkbtn, .foot,
-  .stack-lg > .stack > .eyebrow, #view-results > .sect > .note,
-  #view-mbti-guide .stack-lg > .guide-section > .note, .compat-result > .note
-){color:var(--canvas-ink)}
-:root[data-theme="dark"] .btn:not(.ghost){border-color:var(--fg)}
-:root[data-theme="dark"] .btn.ghost,
-:root[data-theme="dark"] .progress{background:var(--surface)}
-:root[data-theme="dark"] .meter i:not(.on),
-:root[data-theme="dark"] .axis-bar i:not(.w){background:var(--accent-soft)}
-
 @media (max-width:559px) {
   .compat-form.card { padding:14px; }
   .compat-insights { grid-template-columns:minmax(0,1fr); }
