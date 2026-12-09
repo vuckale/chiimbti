@@ -1,37 +1,19 @@
 (() => {
   const { AXIS_LABEL, QUESTIONS, scoreAnswers } = quizData;
-  const { TYPES } = characterData;
   const { applyLanguage, localize, setLanguage } = i18n;
   const { loadFandomPortraits } = portraits;
-  const { renderPicker, renderLast, renderTypes, renderCharacters, renderResult, copyResult } = views;
+  const { renderPicker, renderLast, renderHistory, renderTypes, renderCharacters, renderResult, copyResult } = views;
 
   const $ = selector => document.querySelector(selector);
-  const VIEWS = ['test', 'types', 'characters', 'mbti-guide'];
-  const STORE_KEY = 'chiikawa-mbti-last';
-  let lastType = null;
+  const VIEWS = ['test', 'results', 'types', 'characters', 'mbti-guide'];
   let picks = [];
   let order = [];
   let questionIndex = 0;
   let pendingAnswer = false;
   let answerTimer = null;
 
-  function loadLast() {
-    try {
-      const saved = localStorage.getItem(STORE_KEY);
-      if (Object.hasOwn(TYPES, saved)) lastType = saved;
-    } catch {
-      // Storage may be disabled.
-    }
-  }
-
-  function saveLast(type) {
-    lastType = type;
-    try {
-      if (type === null) localStorage.removeItem(STORE_KEY);
-      else localStorage.setItem(STORE_KEY, type);
-    } catch {
-      // Storage may be disabled.
-    }
+  function canResumeQuiz() {
+    return picks.length > 0 && questionIndex < QUESTIONS.length;
   }
 
   function route() {
@@ -45,9 +27,11 @@
       else tab.removeAttribute('aria-current');
     }
 
-    if (view === 'types') renderTypes(lastType);
+    const results = resultHistory.list();
+    if (view === 'types') renderTypes(results[0]?.type);
     if (view === 'characters') renderCharacters();
-    if (view === 'test') renderLast(lastType);
+    if (view === 'test') renderLast(results[0]);
+    if (view === 'results') renderHistory(results);
   }
 
   function showScreen(name) {
@@ -59,20 +43,32 @@
 
   function showHome() {
     clearTimeout(answerTimer);
-    const canResume = picks.length > 0 && questionIndex < QUESTIONS.length;
+    const canResume = canResumeQuiz();
     $('#btn-start').hidden = canResume;
     $('#btn-resume').hidden = !canResume;
     $('#btn-restart').hidden = !canResume;
-    renderLast(lastType);
+    renderLast(resultHistory.list()[0]);
     showScreen('start');
   }
 
-  function removeLast() {
-    saveLast(null);
-    if (questionIndex === QUESTIONS.length) picks = [];
+  function clearRemovedResult() {
     const result = $('#screen-result');
+    if (!result.dataset.resultId || resultHistory.get(result.dataset.resultId)) return false;
     result.replaceChildren();
     delete result.dataset.type;
+    delete result.dataset.resultId;
+    return !result.hidden;
+  }
+
+  function removeSavedResult(id) {
+    if (!resultHistory.remove(id)) return;
+    const viewingRemovedResult = clearRemovedResult();
+    if (!$('#view-results').hidden) {
+      if (viewingRemovedResult) showHome();
+      renderHistory(resultHistory.list());
+      $('#history-title').focus();
+      return;
+    }
     showHome();
     $('#btn-start:not([hidden]), #btn-resume:not([hidden])').focus({ preventScroll: true });
   }
@@ -92,6 +88,7 @@
     showScreen('quiz');
     if (pendingAnswer) advanceQuestion();
     else renderQuestion();
+    if (location.hash !== '#test') location.hash = '#test';
   }
 
   function renderQuestion() {
@@ -144,15 +141,19 @@
   }
 
   function finish() {
-    const { type, counts } = scoreAnswers(picks);
-    saveLast(type);
-    showResult(type, counts);
+    const result = resultHistory.add(scoreAnswers(picks));
+    picks = [];
+    showResult(result);
   }
 
-  function showResult(type, counts) {
-    renderResult(type, counts);
+  function showResult(result) {
+    renderResult(result);
     showScreen('result');
-    if (location.hash !== '#test') location.hash = '#test';
+    if (location.hash !== '#test') {
+      location.hash = '#test';
+      route();
+    }
+    $('#screen-result .res-name').focus({ preventScroll: true });
   }
 
   document.addEventListener('click', event => {
@@ -165,13 +166,19 @@
     }
     if (control.dataset.lang) return setLanguage(control.dataset.lang);
     if (control.id === 'btn-resume') return resumeQuiz();
+    if (control.id === 'btn-history-test') return canResumeQuiz() ? resumeQuiz() : startQuiz();
     if (control.id === 'btn-start' || control.id === 'btn-restart' || control.id === 'btn-retake') return startQuiz();
     if (control.id === 'btn-back') return back();
     if (control.id === 'btn-copy') return copyResult();
-    if (control.hasAttribute('data-remove-result')) return removeLast();
+    if (control.dataset.removeResult) return removeSavedResult(control.dataset.removeResult);
+    if (control.dataset.viewResult) {
+      const saved = resultHistory.get(control.dataset.viewResult);
+      if (saved) showResult(saved);
+      return;
+    }
     if (control.classList.contains('opt')) return choose(control.dataset.pole);
-    if (control.dataset.show) return showResult(control.dataset.show);
-    if (control.dataset.type && control.closest('#picker')) showResult(control.dataset.type);
+    if (control.dataset.show) return showResult({ type: control.dataset.show });
+    if (control.dataset.type && control.closest('#picker')) showResult({ type: control.dataset.type });
   });
 
   document.addEventListener('keydown', event => {
@@ -194,7 +201,11 @@
   });
 
   window.addEventListener('hashchange', route);
-  loadLast();
+  window.addEventListener('storage', event => {
+    if (!resultHistory.sync(event)) return;
+    if (clearRemovedResult()) showHome();
+    route();
+  });
   renderPicker();
   route();
   applyLanguage();

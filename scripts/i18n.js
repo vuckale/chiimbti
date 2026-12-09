@@ -50,6 +50,11 @@ const i18n = (() => {
       if(!originalAttrs.has(el)) originalAttrs.set(el,el.getAttribute('aria-label'));
       el.setAttribute('aria-label',localString(originalAttrs.get(el)));
     });
+    const times = root.querySelectorAll('time[datetime]');
+    if(times.length){
+      const formatter = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
+      times.forEach(time => time.textContent = formatter.format(new Date(time.dateTime)));
+    }
   }
   const metaOriginal = [...document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"]')].map(el=>[el,el.content]);
   const titleOriginal = document.title;

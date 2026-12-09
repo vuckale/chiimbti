@@ -16,6 +16,7 @@
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KM4QRZSH"></script>
   <script src="scripts/quiz-data.js" defer></script>
   <script src="scripts/character-data.js" defer></script>
+  <script src="scripts/result-history.js" defer></script>
   <script src="scripts/locales/ja.js" defer></script>
   <script src="scripts/i18n.js" defer></script>
   <script src="scripts/portraits.js" defer></script>
@@ -28,6 +29,7 @@
       <a class="brand" href="#test"><span class="brand-mark" aria-hidden="true">ち</span><span class="brand-label"><span class="brand-name">Chiikawa</span> <b>×</b> MBTI</span></a>
       <nav class="tabs" aria-label="Sections">
         <a href="#test" data-view="test">Test</a>
+        <a href="#results" data-view="results">Results</a>
         <a href="#types" data-view="types">All 16 types</a>
         <a href="#characters" data-view="characters">Characters</a>
         <a href="#mbti-guide" data-view="mbti-guide">Understanding MBTI</a>
@@ -76,6 +78,16 @@
         <div id="screen-result" hidden></div>
       </section>
 
+      <section id="view-results" class="stack-lg" hidden>
+        <div class="sect">
+          <div class="history-header row">
+            <h1 id="history-title" tabindex="-1">Result history</h1>
+            <button class="btn" id="btn-history-test" type="button">Take the test</button>
+          </div>
+          <p class="note">Your history is saved in this browser.</p>
+        </div>
+        <div id="result-history" class="stack"></div>
+      </section>
       <section id="view-types" hidden></section>
       <section id="view-characters" hidden></section>
       <section id="view-mbti-guide" hidden>

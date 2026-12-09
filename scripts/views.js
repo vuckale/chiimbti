@@ -4,7 +4,18 @@ const views = (() => {
   const { localize, formatResult } = i18n;
   const { badge, wikiUrl } = portraits;
   const $ = selector => document.querySelector(selector);
-  const removeResultButton = '<button class="linkbtn" type="button" data-remove-result>Remove saved result</button>';
+  const legacyNote = 'Only the MBTI type was saved for this test.';
+
+  function removeResultButton(id) {
+    return `<button class="linkbtn" type="button" data-remove-result="${id}">Remove saved result</button>`;
+  }
+
+  function savedResultActions(id) {
+    return `<div class="row">
+      <button class="btn ghost" type="button" data-view-result="${id}">View</button>
+      ${removeResultButton(id)}
+    </div>`;
+  }
 
   function groupLabel(group) {
     return `<span class="mbti-label" data-mbti-group="${group}">${GROUPS[group]}</span>`;
@@ -30,34 +41,79 @@ const views = (() => {
     localize(picker);
   }
 
-  function renderLast(lastType) {
+  function renderLast(last) {
     const box = $('#last-result');
-    box.hidden = !lastType;
-    if (!lastType) {
+    box.hidden = !last;
+    if (!last) {
       box.replaceChildren();
       return;
     }
 
-    const { char } = TYPES[lastType];
+    const { char } = TYPES[last.type];
     box.innerHTML = `
       <div class="last">
         ${badge(char)}
         <div class="grow">
           <div class="eyebrow">Your last result</div>
-          <div>${typeChip(lastType, true)} · <span class="char-name">${CHARS[char].name}</span></div>
+          <div>${typeChip(last.type, true)} · <span class="char-name">${CHARS[char].name}</span></div>
         </div>
-        <div class="row">
-          <button class="btn ghost" type="button" data-show="${lastType}">View</button>
-          ${removeResultButton}
-        </div>
+        ${savedResultActions(last.id)}
       </div>
     `;
     localize(box);
   }
 
+  function preferencePercent(counts, pole, opposite) {
+    return Math.round(counts[pole] / (counts[pole] + counts[opposite]) * 100);
+  }
+
+  function compareResults(current, previous) {
+    const beforeChar = TYPES[previous.type].char;
+    const afterChar = TYPES[current.type].char;
+    const shares = current.counts && previous.counts ? AXES.map(([pole, opposite]) => {
+      const before = preferencePercent(previous.counts, pole, opposite);
+      const after = preferencePercent(current.counts, pole, opposite);
+      return `<li>
+        <span>${POLE_NAME[pole]}</span>
+        <b>${before === after ? `${after}%` : `${before}% → ${after}%`}</b>
+      </li>`;
+    }).join('') : '';
+
+    return `<div class="sect history-comparison">
+      <h3>Since the previous test</h3>
+      ${current.type === previous.type
+        ? '<p class="note">Same MBTI type</p>'
+        : `<p><span>MBTI type</span> <b class="mono">${previous.type} → ${current.type}</b></p>`}
+      ${beforeChar !== afterChar ? `<p><span>Character match</span> <b><span>${CHARS[beforeChar].name}</span> → <span>${CHARS[afterChar].name}</span></b></p>` : ''}
+      ${shares ? `<ul class="history-shares">${shares}</ul>` : '<p class="note">Answer breakdowns are needed to compare preferences.</p>'}
+    </div>`;
+  }
+
+  function renderHistory(results) {
+    const list = $('#result-history');
+    list.innerHTML = results.length ? results.map((entry, index) => {
+      const { id, type, completedAt } = entry;
+      const { char } = TYPES[type];
+      const date = completedAt === null ? '' : `<time datetime="${new Date(completedAt).toISOString()}"></time>`;
+      const previous = results[index + 1];
+      return `<article class="card stack">
+        <div class="history-entry row">
+          ${badge(char)}
+          <div class="sect history-match">
+            <h2 class="row">${typeChip(type, true)} <span class="char-name">${CHARS[char].name}</span></h2>
+            ${date || `<p class="note">${legacyNote}</p>`}
+          </div>
+          ${savedResultActions(id)}
+        </div>
+        ${previous ? compareResults(entry, previous) : ''}
+      </article>`;
+    }).join('') : '<p class="card">Complete a test to start tracking your results.</p>';
+    localize(list);
+  }
+
   function axisRows(counts) {
     return AXES.map(([left, right]) => {
-      const leftPercent = Math.round(counts[left] / (counts[left] + counts[right]) * 100);
+      const leftPercent = preferencePercent(counts, left, right);
       const rightPercent = 100 - leftPercent;
       const leftWins = counts[left] >= counts[right];
 
@@ -76,7 +132,7 @@ const views = (() => {
     }).join('');
   }
 
-  function renderResult(type, counts) {
+  function renderResult({ type, counts, id }) {
     const { char, alt, nick, group, conf } = TYPES[type];
     const character = CHARS[char];
     const alternatives = alt.map(key => {
@@ -87,12 +143,10 @@ const views = (() => {
     }).join('');
     const matchingTypes = typesForChar(char).map(match => typeChip(match, match === type)).join('');
     const fanTypes = character.fan.map(match => typeChip(match, match === type)).join('');
-    const breakdown = counts
-      ? `<h3>How your answers split</h3>${axisRows(counts)}`
-      : `<p class="note">You are viewing the mapping for ${type} without taking the test.</p>`;
+    const note = id ? legacyNote : `You are viewing the mapping for ${type} without taking the test.`;
+    const breakdown = counts ? `<h3>How your answers split</h3>${axisRows(counts)}` : `<p class="note">${note}</p>`;
 
     const result = $('#screen-result');
-    const focusWasInResult = result.contains(document.activeElement);
     result.innerHTML = `
       <article class="card res rise">
         <div class="res-hero b-${char}">
@@ -136,7 +190,7 @@ const views = (() => {
               <button class="btn" type="button" id="btn-retake">Retake the test</button>
               <button class="btn ghost" type="button" id="btn-copy">Copy my result</button>
               <a class="btn ghost" href="#types">See all 16 types</a>
-              ${counts ? removeResultButton : ''}
+              ${id ? `<a class="btn ghost" href="#results">View result history</a>${removeResultButton(id)}` : ''}
             </div>
             <div class="status" id="copy-status" aria-live="polite"></div>
           </div>
@@ -144,8 +198,9 @@ const views = (() => {
       </article>
     `;
     result.dataset.type = type;
+    if (id) result.dataset.resultId = id;
+    else delete result.dataset.resultId;
     localize(result);
-    if (focusWasInResult) result.querySelector('.res-name').focus({ preventScroll: true });
   }
 
   async function copyResult() {
@@ -250,5 +305,5 @@ const views = (() => {
     localize(view);
   }
 
-  return { renderPicker, renderLast, renderTypes, renderCharacters, renderResult, copyResult };
+  return { renderPicker, renderLast, renderHistory, renderTypes, renderCharacters, renderResult, copyResult };
 })();
