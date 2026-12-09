@@ -172,6 +172,10 @@
     localize(length);
   });
 
+  $('.tabs').addEventListener('focusin', event => {
+    event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+
   document.addEventListener('click', event => {
     const control = event.target.closest('button, a');
     if (!control) return;

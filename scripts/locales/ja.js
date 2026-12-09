@@ -180,6 +180,8 @@ const japaneseTranslations = {
   "Characters": "キャラクター",
   "Understanding MBTI": "MBTIを知る",
   "Sections": "メニュー",
+  "Dark theme": "ダークテーマ",
+  "MBTI guide": "MBTIガイド",
   "Advanced test mode": "じっくり診断モード",
   "Which Chiikawa character matches your personality?": "あなたの性格にぴったりなちいかわキャラクターは？",
   "Answer everyday either/or questions to find your MBTI type and Chiikawa character match.": "日常の二択質問に答えて、あなたのMBTIタイプと相性のよいちいかわキャラクターを見つけよう！",

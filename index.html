@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Chiikawa × MBTI Personality Test</title>
   <meta name="description" content="Find your Chiikawa match with this unofficial 20- or 36-question MBTI fan quiz and explore all 16 personality types.">
-  <meta name="theme-color" content="#EEF2F8">
+  <meta name="theme-color" content="#FFF8EC">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Chiikawa × MBTI Personality Test">
   <meta property="og:description" content="Find your MBTI-inspired Chiikawa character match and explore all 16 types. An unofficial fan interpretation.">
   <meta name="claude:viewport-fit-sides" content="cover">
+  <script src="scripts/theme.js"></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Hachi+Maru+Pop&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
   <link rel="stylesheet" href="styles/site.css">
   <script src="scripts/analytics.js"></script>
@@ -32,11 +33,17 @@
         <a href="#results" data-view="results">Results</a>
         <a href="#types" data-view="types">All 16 types</a>
         <a href="#characters" data-view="characters">Characters</a>
-        <a href="#mbti-guide" data-view="mbti-guide">Understanding MBTI</a>
+        <a href="#mbti-guide" data-view="mbti-guide">MBTI guide</a>
       </nav>
-      <div class="language-switch" role="group" aria-label="Language / 言語">
-        <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
-        <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+      <div class="nav-controls">
+        <div class="language-switch" role="group" aria-label="Language / 言語">
+          <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Dark theme" aria-pressed="false">
+          <span class="theme-moon" aria-hidden="true">☾</span>
+          <span class="theme-sun" aria-hidden="true">☀︎</span>
+        </button>
       </div>
     </header>
 
