@@ -4,6 +4,7 @@ const views = (() => {
   const { localize, formatResult } = i18n;
   const { badge, wikiUrl } = portraits;
   const $ = selector => document.querySelector(selector);
+  const removeResultButton = '<button class="linkbtn" type="button" data-remove-result>Remove saved result</button>';
 
   function groupLabel(group) {
     return `<span class="mbti-label" data-mbti-group="${group}">${GROUPS[group]}</span>`;
@@ -32,7 +33,10 @@ const views = (() => {
   function renderLast(lastType) {
     const box = $('#last-result');
     box.hidden = !lastType;
-    if (!lastType) return;
+    if (!lastType) {
+      box.replaceChildren();
+      return;
+    }
 
     const { char } = TYPES[lastType];
     box.innerHTML = `
@@ -42,7 +46,10 @@ const views = (() => {
           <div class="eyebrow">Your last result</div>
           <div>${typeChip(lastType, true)} · <span class="char-name">${CHARS[char].name}</span></div>
         </div>
-        <button class="btn ghost" type="button" data-show="${lastType}">View</button>
+        <div class="row">
+          <button class="btn ghost" type="button" data-show="${lastType}">View</button>
+          ${removeResultButton}
+        </div>
       </div>
     `;
     localize(box);
@@ -129,6 +136,7 @@ const views = (() => {
               <button class="btn" type="button" id="btn-retake">Retake the test</button>
               <button class="btn ghost" type="button" id="btn-copy">Copy my result</button>
               <a class="btn ghost" href="#types">See all 16 types</a>
+              ${counts ? removeResultButton : ''}
             </div>
             <div class="status" id="copy-status" aria-live="polite"></div>
           </div>

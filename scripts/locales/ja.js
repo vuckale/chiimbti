@@ -144,6 +144,7 @@ const japaneseTranslations = {
   "Unofficial fan interpretations, built from the characters' official descriptions, Personality Database votes and Japanese fan MBTI analyses. These are not MBTI types confirmed by Nagano, and this page is not affiliated with the official Chiikawa brand.": "キャラクターの公式紹介、Personality Databaseの投票、日本のファンによるMBTI考察を参考にした非公式のファン解釈です。ナガノさんが公表したMBTIタイプではなく、ちいかわ公式とは関係ありません。",
   "Your last result": "前回の診断結果",
   "View": "見る",
+  "Remove saved result": "保存した診断結果を削除",
   "Your Chiikawa match": "あなたにぴったりのキャラクター",
   "Confidence reflects how closely the character and fan readings fit this type. It is not a statistical probability.": "確からしさは、キャラクターの特徴やファンの解釈がそのタイプにどの程度合うかを示しています。統計的な確率ではありません。",
   "One of the hardest types to map.": "特に対応づけが難しいタイプです。",

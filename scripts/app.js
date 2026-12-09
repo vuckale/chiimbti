@@ -27,9 +27,10 @@
   function saveLast(type) {
     lastType = type;
     try {
-      localStorage.setItem(STORE_KEY, type);
+      if (type === null) localStorage.removeItem(STORE_KEY);
+      else localStorage.setItem(STORE_KEY, type);
     } catch {
-      // The result is still available for the current visit.
+      // Storage may be disabled.
     }
   }
 
@@ -64,6 +65,16 @@
     $('#btn-restart').hidden = !canResume;
     renderLast(lastType);
     showScreen('start');
+  }
+
+  function removeLast() {
+    saveLast(null);
+    if (questionIndex === QUESTIONS.length) picks = [];
+    const result = $('#screen-result');
+    result.replaceChildren();
+    delete result.dataset.type;
+    showHome();
+    $('#btn-start:not([hidden]), #btn-resume:not([hidden])').focus({ preventScroll: true });
   }
 
   function startQuiz() {
@@ -157,6 +168,7 @@
     if (control.id === 'btn-start' || control.id === 'btn-restart' || control.id === 'btn-retake') return startQuiz();
     if (control.id === 'btn-back') return back();
     if (control.id === 'btn-copy') return copyResult();
+    if (control.hasAttribute('data-remove-result')) return removeLast();
     if (control.classList.contains('opt')) return choose(control.dataset.pole);
     if (control.dataset.show) return showResult(control.dataset.show);
     if (control.dataset.type && control.closest('#picker')) showResult(control.dataset.type);
