@@ -179,6 +179,13 @@ const views = (() => {
             ${HARD[type] ? `<p class="warn"><b>One of the hardest types to map.</b> ${HARD[type]}</p>` : ''}
           </div>
           <div class="sect">${breakdown}</div>
+          <div class="compat-invite">
+            <div class="sect">
+              <h3>How would you get along?</h3>
+              <p class="note">Pair this type with someone else’s for a Chiikawa romance or friendship reading.</p>
+            </div>
+            <a class="btn ghost" href="${compatibility.href({ you: type })}">♡ Check compatibility</a>
+          </div>
           <div class="sect">
             <h3>Also close to</h3>
             <div class="chips">${alternatives}</div>
@@ -210,12 +217,14 @@ const views = (() => {
     localize(result);
   }
 
-  async function copyResult() {
+  function copyResult() {
     const { type } = $('#screen-result').dataset;
     const { nick, char } = TYPES[type];
     const text = formatResult(type, nick, CHARS[char]);
-    const status = $('#copy-status');
+    return copyText(text, $('#copy-status'), 'Result text to copy');
+  }
 
+  async function copyText(text, status, fallbackLabel) {
     try {
       await navigator.clipboard.writeText(text);
       status.textContent = 'Copied to clipboard.';
@@ -225,7 +234,7 @@ const views = (() => {
       input.className = 'copybox';
       input.readOnly = true;
       input.value = text;
-      input.setAttribute('aria-label', 'Result text to copy');
+      input.setAttribute('aria-label', fallbackLabel);
       status.replaceChildren(input);
       localize(status);
       input.focus();
@@ -312,5 +321,5 @@ const views = (() => {
     localize(view);
   }
 
-  return { renderPicker, renderLast, renderHistory, renderTypes, renderCharacters, renderResult, copyResult };
+  return { renderPicker, renderLast, renderHistory, renderTypes, renderCharacters, renderResult, copyResult, copyText, typeChip };
 })();

@@ -21,7 +21,10 @@
   <script src="scripts/locales/ja.js" defer></script>
   <script src="scripts/i18n.js" defer></script>
   <script src="scripts/portraits.js" defer></script>
+  <script src="scripts/compatibility-data.js" defer></script>
+  <script src="scripts/compatibility.js" defer></script>
   <script src="scripts/views.js" defer></script>
+  <script src="scripts/compatibility-view.js" defer></script>
   <script src="scripts/app.js" defer></script>
 </head>
 <body>
@@ -30,6 +33,7 @@
       <a class="brand" href="#test"><span class="brand-mark" aria-hidden="true">ち</span><span class="brand-label"><span class="brand-name">Chiikawa</span> <b>×</b> MBTI</span></a>
       <nav class="tabs" aria-label="Sections">
         <a href="#test" data-view="test">Test</a>
+        <a href="#compatibility" data-view="compatibility">♡ Compatibility</a>
         <a href="#results" data-view="results">Results</a>
         <a href="#types" data-view="types">All 16 types</a>
         <a href="#characters" data-view="characters">Characters</a>
@@ -91,6 +95,44 @@
         <div id="screen-result" hidden></div>
       </section>
 
+      <section id="view-compatibility" class="stack-lg" hidden>
+        <div class="sect">
+          <h1>MBTI Compatibility</h1>
+          <p class="lede">Pick two MBTI types to see how their Chiikawa matches might get along in love or friendship.</p>
+        </div>
+        <form class="card compat-form stack">
+          <fieldset class="compat-modes">
+            <legend>Relationship</legend>
+            <label>
+              <input type="radio" name="mode" value="romance" checked>
+              <span><span aria-hidden="true">♡</span> <span>Romance</span></span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="friendship">
+              <span><span aria-hidden="true">✦</span> <span>Friendship</span></span>
+            </label>
+          </fieldset>
+          <div class="compat-pickers">
+            <div class="compat-picker">
+              <label for="compat-you">Your MBTI type</label>
+              <select id="compat-you" name="you" required>
+                <option value="" disabled selected>Select</option>
+              </select>
+              <div class="compat-preview" aria-live="polite"></div>
+            </div>
+            <span class="compat-connector" aria-hidden="true"></span>
+            <div class="compat-picker">
+              <label for="compat-other">Their MBTI type</label>
+              <select id="compat-other" name="other" required>
+                <option value="" disabled selected>Select</option>
+              </select>
+              <div class="compat-preview" aria-live="polite"></div>
+            </div>
+          </div>
+          <button type="submit" class="btn">See your compatibility</button>
+        </form>
+        <article class="compat-result stack" aria-labelledby="compat-result-title" hidden></article>
+      </section>
       <section id="view-results" class="stack-lg" hidden>
         <div class="sect">
           <div class="history-header row">

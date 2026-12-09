@@ -5,7 +5,7 @@
   const { renderPicker, renderLast, renderHistory, renderTypes, renderCharacters, renderResult, copyResult } = views;
 
   const $ = selector => document.querySelector(selector);
-  const VIEWS = ['test', 'results', 'types', 'characters', 'mbti-guide'];
+  const VIEWS = ['test', 'compatibility', 'results', 'types', 'characters', 'mbti-guide'];
   const advancedMode = $('#advanced-mode');
   let questions = QUESTIONS;
   let picks = [];
@@ -19,8 +19,9 @@
   }
 
   function route() {
-    const hash = location.hash.slice(1);
-    const view = VIEWS.includes(hash) ? hash : 'test';
+    const hash = location.hash;
+    const name = hash.slice(1).split('?')[0];
+    const view = VIEWS.includes(name) ? name : 'test';
     for (const name of VIEWS) {
       $(`#view-${name}`).hidden = name !== view;
     }
@@ -34,6 +35,7 @@
     if (view === 'characters') renderCharacters();
     if (view === 'test') renderLast(results[0]);
     if (view === 'results') renderHistory(results);
+    if (view === 'compatibility') compatibilityView.open(hash, results[0]?.type);
   }
 
   function showScreen(name) {
@@ -184,7 +186,11 @@
       if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) showHome();
       return;
     }
-    if (control.dataset.lang) return setLanguage(control.dataset.lang);
+    if (control.dataset.lang) {
+      setLanguage(control.dataset.lang);
+      compatibilityView.refreshLanguage();
+      return;
+    }
     if (control.id === 'btn-resume') return resumeQuiz();
     if (control.id === 'btn-history-test') return canResumeQuiz() ? resumeQuiz() : startQuiz();
     if (control.id === 'btn-start' || control.id === 'btn-restart' || control.id === 'btn-retake') return startQuiz();

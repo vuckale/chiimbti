@@ -81,5 +81,5 @@ const i18n = (() => {
       : `I got ${type} (${nickname}). My Chiikawa match: ${character.name} (${character.jp}).`;
   }
 
-  return { applyLanguage, setLanguage, localize, formatResult };
+  return { applyLanguage, setLanguage, localize, formatResult, translate: localString, getLanguage: () => lang };
 })();
