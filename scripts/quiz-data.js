@@ -127,6 +127,107 @@ const quizData = (() => {
     }
   ];
 
+  /* Four more situations per preference pair, keeping nine answers per pair in Advanced mode. */
+  const ADVANCED_QUESTIONS = [
+    ...QUESTIONS,
+    {
+      axis: 0,
+      a: { pole: 'E', text: 'Spend the break chatting with other participants.' },
+      b: { pole: 'I', text: 'Take a quiet break by myself.' },
+      text: 'During a workshop break, what would help you recharge?',
+    },
+    {
+      axis: 1,
+      a: { pole: 'S', text: 'The exact changes I made to the ingredients or timing.' },
+      b: { pole: 'N', text: 'The general idea I could try in other recipes.' },
+      text: 'A recipe turns out better than expected. What do you take away from it?',
+    },
+    {
+      axis: 2,
+      a: { pole: 'T', text: 'A rule that would make sense for any two requests.' },
+      b: { pole: 'F', text: 'What each person needs the space for in this situation.' },
+      text: 'Two people want to use a shared space at the same time. What guides your decision first?',
+    },
+    {
+      axis: 3,
+      a: { pole: 'J', text: 'Set an order before I leave.' },
+      b: { pole: 'P', text: 'Choose the next stop as I go.' },
+      text: 'You have several errands and no set order. What feels more natural?',
+    },
+    {
+      axis: 0,
+      a: { pole: 'E', text: 'A group session for the chance to interact with others.' },
+      b: { pole: 'I', text: 'A solo session for time to focus on my own experience.' },
+      text: 'You are trying a new hobby. If both formats suit your schedule, which would you choose first?',
+    },
+    {
+      axis: 1,
+      a: { pole: 'S', text: 'Everyday objects and how people used them.' },
+      b: { pole: 'N', text: 'How ideas from that time still show up today.' },
+      text: 'You visit an exhibit about a town long ago. What draws you in?',
+    },
+    {
+      axis: 2,
+      a: { pole: 'T', text: 'Which one better meets the criteria we agreed on.' },
+      b: { pole: 'F', text: 'Which one better reflects what matters to the people involved.' },
+      text: 'Your group is choosing between two equally workable projects. What would sway you?',
+    },
+    {
+      axis: 3,
+      a: { pole: 'J', text: 'Decide what the finished version should look like up front.' },
+      b: { pole: 'P', text: 'Start experimenting and let the finished version take shape.' },
+      text: 'You start a small project for yourself. What do you prefer?',
+    },
+    {
+      axis: 0,
+      a: { pole: 'E', text: 'Offer a thought as the conversation develops.' },
+      b: { pole: 'I', text: 'Listen for a while and share after I have reflected.' },
+      text: 'People are discussing a topic you enjoy. How do you tend to join in?',
+    },
+    {
+      axis: 1,
+      a: { pole: 'S', text: 'What I can actually do with it today.' },
+      b: { pole: 'N', text: 'What kinds of things it could make possible.' },
+      text: 'When someone introduces a new app, what do you want to find out first?',
+    },
+    {
+      axis: 2,
+      a: { pole: 'T', text: 'Why the same reasoning would apply in similar situations.' },
+      b: { pole: 'F', text: 'How the decision takes the people affected into account.' },
+      text: 'You are explaining a group decision that some people disagree with. What do you emphasize first?',
+    },
+    {
+      axis: 3,
+      a: { pole: 'J', text: 'Picking one so I can look forward to it.' },
+      b: { pole: 'P', text: 'Leaving the choice open until I know what I feel like doing.' },
+      text: 'You have a few equally appealing ways to spend the evening. Which feels better?',
+    },
+    {
+      axis: 0,
+      a: { pole: 'E', text: 'Getting to know the people there through small conversations.' },
+      b: { pole: 'I', text: 'Finding a spot where I can comfortably spend time on my own.' },
+      text: 'In a place you visit regularly, what makes you feel more at home?',
+    },
+    {
+      axis: 1,
+      a: { pole: 'S', text: 'A specific detail in the photo that I remember.' },
+      b: { pole: 'N', text: 'An association or idea the photo brings to mind.' },
+      text: 'A friend sends you a photo from a day you spent together. What would you mention first?',
+    },
+    {
+      axis: 2,
+      a: { pole: 'T', text: 'The practical trade-offs between the two options.' },
+      b: { pole: 'F', text: 'How well each option fits what my friend cares about.' },
+      text: 'A friend asks for help choosing between two opportunities. What would you compare first?',
+    },
+    {
+      axis: 3,
+      a: { pole: 'J', text: 'Agree on who handles each part ahead of time.' },
+      b: { pole: 'P', text: 'Divide it up based on what suits us that day.' },
+      text: 'When sharing a recurring task with someone, which arrangement feels easier?',
+    }
+  ];
+
   function scoreAnswers(poles) {
     const counts = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
     for (const pole of poles) counts[pole] += 1;
@@ -134,5 +235,5 @@ const quizData = (() => {
     return { counts, type };
   }
 
-  return { AXES, POLE_NAME, AXIS_LABEL, QUESTIONS, scoreAnswers };
+  return { AXES, POLE_NAME, AXIS_LABEL, QUESTIONS, ADVANCED_QUESTIONS, scoreAnswers };
 })();

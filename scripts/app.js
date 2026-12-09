@@ -1,11 +1,13 @@
 (() => {
-  const { AXIS_LABEL, QUESTIONS, scoreAnswers } = quizData;
+  const { AXIS_LABEL, QUESTIONS, ADVANCED_QUESTIONS, scoreAnswers } = quizData;
   const { applyLanguage, localize, setLanguage } = i18n;
   const { loadFandomPortraits } = portraits;
   const { renderPicker, renderLast, renderHistory, renderTypes, renderCharacters, renderResult, copyResult } = views;
 
   const $ = selector => document.querySelector(selector);
   const VIEWS = ['test', 'results', 'types', 'characters', 'mbti-guide'];
+  const advancedMode = $('#advanced-mode');
+  let questions = QUESTIONS;
   let picks = [];
   let order = [];
   let questionIndex = 0;
@@ -13,7 +15,7 @@
   let answerTimer = null;
 
   function canResumeQuiz() {
-    return picks.length > 0 && questionIndex < QUESTIONS.length;
+    return picks.length > 0 && questionIndex < questions.length;
   }
 
   function route() {
@@ -45,7 +47,12 @@
     clearTimeout(answerTimer);
     const canResume = canResumeQuiz();
     $('#btn-start').hidden = canResume;
-    $('#btn-resume').hidden = !canResume;
+    const resumeButton = $('#btn-resume');
+    resumeButton.hidden = !canResume;
+    if (canResume) {
+      resumeButton.textContent = `Resume the test (${questions.length} questions)`;
+      localize(resumeButton);
+    }
     $('#btn-restart').hidden = !canResume;
     renderLast(resultHistory.list()[0]);
     showScreen('start');
@@ -78,7 +85,8 @@
     pendingAnswer = false;
     picks = [];
     questionIndex = 0;
-    order = QUESTIONS.map(() => Math.random() < 0.5);
+    questions = advancedMode.checked ? ADVANCED_QUESTIONS : QUESTIONS;
+    order = questions.map(() => Math.random() < 0.5);
     showScreen('quiz');
     renderQuestion();
     if (location.hash !== '#test') location.hash = '#test';
@@ -92,16 +100,16 @@
   }
 
   function renderQuestion() {
-    const question = QUESTIONS[questionIndex];
+    const question = questions[questionIndex];
     const options = order[questionIndex] ? [question.b, question.a] : [question.a, question.b];
-    $('#q-count').textContent = `Question ${questionIndex + 1} of ${QUESTIONS.length}`;
+    $('#q-count').textContent = `Question ${questionIndex + 1} of ${questions.length}`;
     $('#q-axis').textContent = AXIS_LABEL[question.axis];
     $('#q-text').textContent = question.text;
 
     const progress = $('#q-progress');
     progress.setAttribute('aria-valuenow', String(questionIndex));
-    progress.setAttribute('aria-valuemax', String(QUESTIONS.length));
-    progress.firstElementChild.style.width = `${questionIndex / QUESTIONS.length * 100}%`;
+    progress.setAttribute('aria-valuemax', String(questions.length));
+    progress.firstElementChild.style.width = `${questionIndex / questions.length * 100}%`;
 
     $('#q-opts').innerHTML = options.map((option, index) => `
       <button type="button" class="opt${picks[questionIndex] === option.pole ? ' sel' : ''}" data-pole="${option.pole}">
@@ -118,7 +126,7 @@
   }
 
   function choose(pole) {
-    if (pendingAnswer || questionIndex >= QUESTIONS.length) return;
+    if (pendingAnswer || questionIndex >= questions.length) return;
     pendingAnswer = true;
     picks[questionIndex] = pole;
     for (const option of document.querySelectorAll('#q-opts .opt')) {
@@ -130,7 +138,7 @@
   function advanceQuestion() {
     pendingAnswer = false;
     questionIndex += 1;
-    if (questionIndex === QUESTIONS.length) finish();
+    if (questionIndex === questions.length) finish();
     else renderQuestion();
   }
 
@@ -155,6 +163,14 @@
     }
     $('#screen-result .res-name').focus({ preventScroll: true });
   }
+
+  advancedMode.addEventListener('change', () => {
+    const length = $('#test-length');
+    length.textContent = advancedMode.checked
+      ? `${ADVANCED_QUESTIONS.length} questions · about 5 minutes`
+      : `${QUESTIONS.length} questions · about 3 minutes`;
+    localize(length);
+  });
 
   document.addEventListener('click', event => {
     const control = event.target.closest('button, a');

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Chiikawa × MBTI Personality Test</title>
-  <meta name="description" content="Take a 20-question, unofficial Chiikawa MBTI fan quiz, explore all 16 personality types, and learn what the four MBTI preferences mean.">
+  <meta name="description" content="Find your Chiikawa match with this unofficial 20- or 36-question MBTI fan quiz and explore all 16 personality types.">
   <meta name="theme-color" content="#EEF2F8">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Chiikawa × MBTI Personality Test">
@@ -44,9 +44,15 @@
       <section id="view-test">
         <div id="screen-start" class="stack-lg">
           <div class="hero">
-            <p class="eyebrow">20 questions · about 3 minutes</p>
             <h1>Which Chiikawa character matches your personality?</h1>
-            <p class="lede">Answer 20 everyday either/or questions. You get your MBTI type, then the character it maps to, with how confident that match is and who comes second.</p>
+            <p class="lede">Answer everyday either/or questions to find your MBTI type and Chiikawa character match.</p>
+            <div class="quiz-mode">
+              <label>
+                <input type="checkbox" role="switch" id="advanced-mode" autocomplete="off" aria-describedby="test-length">
+                <span>Advanced test mode</span>
+              </label>
+              <p class="note" id="test-length" aria-live="polite">20 questions · about 3 minutes</p>
+            </div>
             <div class="row">
               <button class="btn" id="btn-start" type="button">Start the test</button>
               <button class="btn" id="btn-resume" type="button" hidden>Resume the test</button>
@@ -64,7 +70,7 @@
 
         <div id="screen-quiz" hidden>
           <div class="qtop"><span id="q-count">Question 1 of 20</span><span id="q-axis" class="mono"></span></div>
-          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="q-progress"><i></i></div>
+          <div class="progress" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="q-progress"><i></i></div>
           <div id="q-card" class="rise">
             <p class="qtext" id="q-text"></p>
             <div class="opts" id="q-opts"></div>
@@ -157,10 +163,10 @@
           </article>
           <article class="card guide-section">
             <h2>How this Chiikawa quiz uses MBTI</h2>
-            <p>This site asks 20 original either/or questions about everyday preferences. There are five questions for each preference pair. Your answers are counted to produce a four-letter result, which is then connected to one Chiikawa character in the site's fan-made mapping.</p>
+            <p>The standard test has 20 questions, five per preference pair. Advanced mode has 36 questions, nine per pair, and asks about a wider range of everyday situations. Your answers determine the four-letter type used to find your Chiikawa character match.</p>
             <p>The character matches are interpretive fan comparisons, not official character typings. A character can share traits with several types, and the final one-character mapping is a playful way to present the results rather than a scientific conclusion.</p>
             <div class="row">
-              <a class="btn" href="#test">Take the 20-question test</a>
+              <a class="btn" href="#test">Take the test</a>
               <a class="btn ghost" href="#types">Explore all 16 types</a>
             </div>
           </article>

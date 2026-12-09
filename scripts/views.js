@@ -67,6 +67,10 @@ const views = (() => {
     return Math.round(counts[pole] / (counts[pole] + counts[opposite]) * 100);
   }
 
+  function answerCount(counts) {
+    return AXES.reduce((total, [left, right]) => total + counts[left] + counts[right], 0);
+  }
+
   function compareResults(current, previous) {
     const beforeChar = TYPES[previous.type].char;
     const afterChar = TYPES[current.type].char;
@@ -92,7 +96,7 @@ const views = (() => {
   function renderHistory(results) {
     const list = $('#result-history');
     list.innerHTML = results.length ? results.map((entry, index) => {
-      const { id, type, completedAt } = entry;
+      const { id, type, counts, completedAt } = entry;
       const { char } = TYPES[type];
       const date = completedAt === null ? '' : `<time datetime="${new Date(completedAt).toISOString()}"></time>`;
       const previous = results[index + 1];
@@ -102,6 +106,7 @@ const views = (() => {
           <div class="sect history-match">
             <h2 class="row">${typeChip(type, true)} <span class="char-name">${CHARS[char].name}</span></h2>
             ${date || `<p class="note">${legacyNote}</p>`}
+            ${counts ? `<p class="note">${answerCount(counts)} questions</p>` : ''}
           </div>
           ${savedResultActions(id)}
         </div>
@@ -144,7 +149,9 @@ const views = (() => {
     const matchingTypes = typesForChar(char).map(match => typeChip(match, match === type)).join('');
     const fanTypes = character.fan.map(match => typeChip(match, match === type)).join('');
     const note = id ? legacyNote : `You are viewing the mapping for ${type} without taking the test.`;
-    const breakdown = counts ? `<h3>How your answers split</h3>${axisRows(counts)}` : `<p class="note">${note}</p>`;
+    const breakdown = counts
+      ? `<h3>How your answers split</h3><p class="note">${answerCount(counts)} questions</p>${axisRows(counts)}`
+      : `<p class="note">${note}</p>`;
 
     const result = $('#screen-result');
     result.innerHTML = `

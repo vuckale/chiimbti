@@ -14,6 +14,9 @@ const i18n = (() => {
     if(Object.hasOwn(JA,s)) return JA[s];
     let m;
     if((m = s.match(/^Question (\d+) of (\d+)$/))) return `全${m[2]}問中 ${m[1]}問目`;
+    if((m = s.match(/^(\d+) questions$/))) return `全${m[1]}問`;
+    if((m = s.match(/^(\d+) questions · about (\d+) minutes$/))) return `全${m[1]}問 · 約${m[2]}分`;
+    if((m = s.match(/^Resume the test \((\d+) questions\)$/))) return `診断を再開（全${m[1]}問）`;
     if((m = s.match(/^Show result for (\w+)$/))) return `${m[1]}の結果を見る`;
     if((m = s.match(/^Mapping confidence: (.+)$/))) return `マッチングの確からしさ：${JA[m[1]] || m[1]}`;
     if((m = s.match(/^You are viewing the mapping for (\w+) without taking the test\.$/))) return `診断を受けずに${m[1]}の対応結果を表示しています。`;
