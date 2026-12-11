@@ -50,15 +50,8 @@ body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size
   background:radial-gradient(ellipse at 85% 50%,#284451,var(--bg) 78%);
 }
 
-/* The evening scenes follow the active section and fade into the page edges. */
+/* Fade the evening backdrop into the page edges. */
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none){
-  :root[data-theme="dark"] body{--evening-scene:url("../assets/evening/forest.gif")}
-  :root[data-theme="dark"] body:has(:is(#view-compatibility,#view-results):not([hidden])){
-    --evening-scene:url("../assets/evening/moon.gif");
-  }
-  :root[data-theme="dark"] body:has(:is(#view-types,#view-characters,#view-mbti-guide):not([hidden])){
-    --evening-scene:url("../assets/evening/mushrooms.gif");
-  }
   :root[data-theme="dark"] body::before{
     content:"";
     position:fixed;
@@ -68,7 +61,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size
     opacity:.38;
     background:
       linear-gradient(90deg,var(--bg) 8%,rgb(23 29 36 / .6) 52%,transparent 86%),
-      var(--evening-scene) 72% center / cover no-repeat;
+      url("../assets/evening/night.gif") 72% center / cover no-repeat;
     mask-image:linear-gradient(transparent,#000 24%,#000 72%,transparent);
   }
 }
@@ -108,11 +101,7 @@ button{font:inherit;color:inherit}
   border:1px solid var(--line-strong);border-radius:50%;background:var(--surface);cursor:pointer;
 }
 .theme-toggle:hover{border-color:#9D6B24}
-.theme-toggle[aria-pressed="true"]{
-  background:var(--surface-2);
-  border-color:var(--line-strong);
-  box-shadow:0 0 16px var(--white-glow),inset 0 0 8px var(--soft-white-glow);
-}
+.theme-toggle[aria-pressed="true"]{background:var(--surface-2)}
 .theme-toggle[aria-pressed="true"]:hover{border-color:var(--focus)}
 .theme-star{
   --star-shape:path("M18 2 C21 2 24 8 26 11 C27 12 33 11 34.5 14.5 C36 18 31.5 22 30.5 24 C30 26 33 31 30 33 C27 35.5 21 31 18 31 C15 31 9 35.5 6 33 C3 31 6 26 5.5 24 C4.5 22 0 18 1.5 14.5 C3 11 9 12 10 11 C12 8 15 2 18 2 Z");
@@ -125,10 +114,11 @@ button{font:inherit;color:inherit}
   filter:drop-shadow(0 0 3px var(--star-glow));
 }
 .theme-toggle[aria-pressed="true"] .theme-star{
-  --star-fill:#FFF;
-  --star-edge:#BECDD5;
-  --star-ink:#25323E;
-  filter:drop-shadow(0 0 3px #FFF) drop-shadow(0 0 7px var(--white-glow));
+  --star-fill:var(--surface);
+  --star-edge:#FFF;
+  --star-ink:var(--muted);
+  --star-eye:var(--star-fill);
+  filter:drop-shadow(0 0 2px var(--star-edge)) drop-shadow(0 0 5px var(--white-glow));
 }
 .theme-star::before,.theme-star::after{
   content:"";position:absolute;inset:0;clip-path:var(--star-shape);
@@ -582,7 +572,7 @@ a.btn{text-decoration:none}
 :root[data-theme="dark"] :is(.btn:not(.ghost):not([disabled]),.opt.sel,.quiz-mode input:checked){
   box-shadow:0 0 14px var(--soft-white-glow);
 }
-:root[data-theme="dark"] :is(:focus-visible,.compat-modes input:focus-visible + span){
+:root[data-theme="dark"] :is(:focus-visible:not(.theme-toggle),.compat-modes input:focus-visible + span){
   box-shadow:0 0 12px var(--white-glow);
 }
 :root[data-theme="dark"] :is(.progress,.meter i.on){
