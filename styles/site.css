@@ -45,6 +45,23 @@ img { max-width: 100%; }
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+@media (forced-colors:none){
+  :root:not([data-theme="dark"]) body{isolation:isolate}
+  :root:not([data-theme="dark"]) body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index:-1;
+    pointer-events:none;
+    background:
+      linear-gradient(90deg,
+        rgb(250 252 245 / .3),
+        rgb(250 252 245 / .8) max(0px,calc(50% - 464px)),
+        rgb(250 252 245 / .8) min(100%,calc(50% + 464px)),
+        rgb(250 252 245 / .3)),
+      url("../assets/daytime/background.png") center / cover no-repeat;
+  }
+}
 :root[data-theme="dark"] body{
   isolation:isolate;
   background:radial-gradient(ellipse at 85% 50%,#284451,var(--bg) 78%);
