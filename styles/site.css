@@ -97,6 +97,7 @@ button{font:inherit;color:inherit}
   position:absolute;inset-block-start:calc(100% - .34em);inset-inline-end:-.8em;
   width:1.35em;height:auto;pointer-events:none;
 }
+.brand-decoration[data-brand-theme="light"]{inset-block-start:calc(100% + 1px)}
 .brand [data-brand-theme="dark"],:root[data-theme="dark"] .brand [data-brand-theme="light"]{display:none}
 :root[data-theme="dark"] .brand [data-brand-theme="dark"]{display:block}
 .brand b{color:var(--accent-strong);font-weight:900}
