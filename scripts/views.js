@@ -7,7 +7,11 @@ const views = (() => {
   const legacyNote = 'Only the MBTI type was saved for this test.';
 
   function removeResultButton(id) {
-    return `<button class="linkbtn" type="button" data-remove-result="${id}">Remove saved result</button>`;
+    return `<button class="btn ghost remove-result" type="button" data-remove-result="${id}" aria-label="Remove saved result">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7" />
+      </svg>
+    </button>`;
   }
 
   function savedResultActions(id) {

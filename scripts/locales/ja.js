@@ -222,6 +222,7 @@ const japaneseTranslations = {
   "Your last result": "前回の診断結果",
   "View": "見る",
   "Remove saved result": "保存した診断結果を削除",
+  "Are you sure you want to remove this saved result?": "保存したこの診断結果を削除してもよろしいですか？",
   "Result history": "診断結果の履歴",
   "Take the test": "診断を受ける",
   "View result history": "結果履歴を見る",

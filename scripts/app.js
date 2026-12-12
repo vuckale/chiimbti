@@ -1,6 +1,6 @@
 (() => {
   const { AXIS_LABEL, QUESTIONS, ADVANCED_QUESTIONS, scoreAnswers } = quizData;
-  const { applyLanguage, localize, setLanguage } = i18n;
+  const { applyLanguage, localize, setLanguage, translate } = i18n;
   const { loadFandomPortraits } = portraits;
   const { renderPicker, renderLast, renderHistory, renderTypes, renderCharacters, renderResult, copyResult } = views;
 
@@ -70,6 +70,7 @@
   }
 
   function removeSavedResult(id) {
+    if (!window.confirm(translate('Are you sure you want to remove this saved result?'))) return;
     if (!resultHistory.remove(id)) return;
     const viewingRemovedResult = clearRemovedResult();
     if (!$('#view-results').hidden) {

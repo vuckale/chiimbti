@@ -195,6 +195,7 @@ p{margin:0}
 .btn.ghost{background:transparent;color:var(--fg);border-color:var(--line-strong)}
 .btn.ghost:hover{border-color:var(--fg);filter:none}
 .btn[disabled]{opacity:.4;cursor:default}
+.btn.remove-result{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .status{font-size:14px;color:var(--muted);min-height:1.4em}
 .copybox{width:100%;max-width:420px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface-2);color:var(--fg);font:inherit;font-size:14px}
