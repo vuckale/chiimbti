@@ -138,14 +138,18 @@ button{font:inherit;color:inherit}
   --star-glow:#EABC52;
   --star-ink:#2E2135;
   --star-eye:#FFF8FC;
+  --star-pupil:var(--star-ink);
   position:relative;width:36px;height:36px;pointer-events:none;
+  /* The lower points give the star more visual weight below its center. */
+  transform:translateY(-2px);
   filter:drop-shadow(0 0 3px var(--star-glow));
 }
 .theme-toggle[aria-pressed="true"] .theme-star{
   --star-fill:var(--surface);
   --star-edge:#FFF;
   --star-ink:var(--muted);
-  --star-eye:var(--star-fill);
+  --star-eye:var(--star-ink);
+  --star-pupil:var(--star-fill);
   filter:drop-shadow(0 0 2px var(--star-edge)) drop-shadow(0 0 5px var(--white-glow));
 }
 .theme-star::before,.theme-star::after{
@@ -155,8 +159,9 @@ button{font:inherit;color:inherit}
 .theme-star::after{background:var(--star-fill);transform:scale(.88)}
 .theme-star-face{position:absolute;inset:0;z-index:1}
 .theme-star-face::before{
-  content:"";position:absolute;top:15px;left:13px;width:3px;height:3px;border-radius:50%;
-  background:var(--star-eye);box-shadow:0 0 0 1px var(--star-ink),7px 0 var(--star-eye),7px 0 0 1px var(--star-ink);
+  --eye:radial-gradient(circle,var(--star-pupil) 1px,var(--star-eye) 1.25px 1.85px,var(--star-ink) 2px,transparent 2.5px);
+  content:"";position:absolute;top:14px;left:12px;width:12px;height:5px;
+  background:var(--eye) left / 5px 5px no-repeat,var(--eye) right / 5px 5px no-repeat;
 }
 .theme-star-face::after{
   content:"";position:absolute;top:19px;left:15.5px;width:5px;height:3px;
@@ -165,7 +170,8 @@ button{font:inherit;color:inherit}
 @media (forced-colors:active){
   .theme-toggle[aria-pressed="true"]{border:2px solid Highlight}
   .theme-toggle .theme-star,.theme-toggle[aria-pressed="true"] .theme-star{
-    --star-fill:ButtonFace; --star-edge:ButtonText; --star-ink:ButtonText; --star-eye:ButtonFace;
+    --star-fill:ButtonFace; --star-edge:ButtonText; --star-ink:ButtonText;
+    --star-eye:ButtonText; --star-pupil:ButtonFace;
     forced-color-adjust:none;filter:none;
   }
 }
