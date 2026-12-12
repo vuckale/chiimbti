@@ -89,6 +89,9 @@ button{font:inherit;color:inherit}
 .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0;margin-bottom:24px;white-space:nowrap}
 .brand{display:flex;align-items:center;gap:8px;width:fit-content;color:var(--fg);text-decoration:none;font-family:var(--font-display);font-weight:900;font-size:17px}
 .brand-mark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--chiikawa-bg);color:var(--chiikawa-fg);font-size:17px}
+.brand-night-mark{display:none;object-fit:contain}
+:root[data-theme="dark"] .brand-mark{display:none}
+:root[data-theme="dark"] .brand-night-mark{display:block}
 .brand b{color:var(--accent-strong);font-weight:900}
 .tabs{display:flex;justify-content:safe center;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:thin}
 .tabs a{flex:none;padding:8px 7px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500;font-size:13px;border:1px solid transparent}
@@ -309,6 +312,8 @@ p{margin:0}
 .site-footer{margin-top:36px;padding-bottom:16px}
 .foot{font-size:13px;color:var(--muted);max-width:70ch}
 .foot + .foot{margin-top:8px}
+.footer-night-art{display:none;margin-top:24px;justify-items:center;gap:12px}
+:root[data-theme="dark"] .footer-night-art{display:grid}
 a.btn{text-decoration:none}
 
 /* Language and character typography */
