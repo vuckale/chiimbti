@@ -89,6 +89,8 @@ button{font:inherit;color:inherit}
 .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0;margin-bottom:24px;white-space:nowrap}
 .brand{display:flex;align-items:center;gap:8px;width:fit-content;color:var(--fg);text-decoration:none;font-family:var(--font-display);font-weight:900;font-size:17px}
 .brand-mark{flex:none;width:44px;height:44px;object-fit:contain}
+/* Compensate for the transparent padding around the light circle. */
+.brand-mark[data-brand-theme="light"]{transform:scale(1.19)}
 .brand-label{line-height:1.2}
 .brand-name{position:relative;display:inline-block}
 .brand-decoration{
