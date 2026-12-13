@@ -20,8 +20,8 @@ const i18n = (() => {
     if((m = s.match(/^Show result for (\w+)$/))) return `${m[1]}の結果を見る`;
     if((m = s.match(/^Mapping confidence: (.+)$/))) return `マッチングの確からしさ：${JA[m[1]] || m[1]}`;
     if((m = s.match(/^You are viewing the mapping for (\w+) without taking the test\.$/))) return `診断を受けずに${m[1]}の対応結果を表示しています。`;
-    if((m = s.match(/^Types (.+) covers in this mapping$/))) return `この診断で${jaName(m[1])}に対応するタイプ`;
-    if((m = s.match(/^How fans read (.+)$/))) return `ファンが考察する${jaName(m[1])}のタイプ`;
+    if((m = s.match(/^Explore (.+)’s personality types$/))) return `${jaName(m[1])}の性格タイプを見る`;
+    if((m = s.match(/^Why (.+) matches ([A-Z]{4})$/))) return `${jaName(m[1])}が${m[2]}に合う理由`;
     if((m = s.match(/^Alternative: (.+)$/))) return `別の候補：${m[1].split(', ').map(jaName).join('、')}`;
     if((m = s.match(/^([A-Z]{4}) → (.+)\.$/))) return `${m[1]} → ${jaName(m[2])}。`;
     if((m = s.match(/^· (.+)$/))) return `· ${jaName(m[1])}`;
@@ -75,12 +75,7 @@ const i18n = (() => {
     applyLanguage();
   }
 
-  function formatResult(type, nickname, character, isPersonal) {
-    if (!isPersonal) {
-      return lang === 'ja'
-        ? `${type}（${JA[nickname]}）にぴったりのちいかわキャラクターは${jaName(character.name)}です。`
-        : `${type} (${nickname}) matches ${character.name} (${character.jp}).`;
-    }
+  function formatResult(type, nickname, character) {
     return lang === 'ja'
       ? `私の診断結果は${type}（${JA[nickname]}）！ ぴったりのちいかわキャラクターは${jaName(character.name)}です。`
       : `I got ${type} (${nickname}). My Chiikawa match: ${character.name} (${character.jp}).`;

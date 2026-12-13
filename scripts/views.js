@@ -26,7 +26,7 @@ const views = (() => {
   }
 
   function typeChip(type, selected) {
-    return `<span class="chip mono mbti-type${selected ? ' on' : ''}" data-mbti-group="${TYPES[type].group}">${type}</span>`;
+    return `<a href="#types?type=${type}" class="chip mono mbti-type${selected ? ' on' : ''}" data-mbti-group="${TYPES[type].group}">${type}</a>`;
   }
 
   function meter(level) {
@@ -141,17 +141,79 @@ const views = (() => {
     }).join('');
   }
 
+  function characterChip(type) {
+    const { char } = TYPES[type];
+    return `<button type="button" class="chip char" data-show="${type}">
+      ${badge(char, 'sm')}<span class="char-name">${CHARS[char].name}</span><span class="mono">${type}</span>
+    </button>`;
+  }
+
+  function alternativeChips(alt) {
+    return alt.map(key => characterChip(primaryTypeForChar(key))).join('');
+  }
+
+  function renderProfile(type) {
+    const { nick, char, group, alt } = TYPES[type];
+    const character = CHARS[char];
+    const profile = compatibilityData.profiles[type];
+    const language = i18n.getLanguage() === 'ja' ? 1 : 0;
+    const view = $('#view-types');
+    view.innerHTML = `
+      <article class="card res rise">
+        <header class="res-hero b-${char}">
+          <div class="res-id">
+            ${badge(char, 'lg')}
+            <div class="res-type-box" data-mbti-group="${group}">
+              <h1 class="res-type" tabindex="-1">${type}</h1>
+              <div class="res-nick">${nick}</div>
+              ${groupLabel(group)}
+            </div>
+          </div>
+          <p class="res-blurb">${profile.overview[language]}</p>
+        </header>
+        <div class="res-body">
+          <div class="compat-insights">
+            <section class="compat-person sect" data-mbti-group="${group}">
+              <h3>Strengths</h3>
+              <p>${profile.strength[language]}</p>
+            </section>
+            <section class="compat-person sect" data-mbti-group="${group}">
+              <h3>Possible weaknesses</h3>
+              <p>${profile.weakness[language]}</p>
+            </section>
+          </div>
+          <section class="sect">
+            <h2>Relationships and friendships</h2>
+            <dl class="compat-needs">
+              <dt>How you might communicate</dt>
+              <dd>${profile.voice[language]}</dd>
+              <dt>What might help you feel cared for</dt>
+              <dd>${profile.need[language]}</dd>
+            </dl>
+          </section>
+          <section class="sect">
+            <h2>Why ${character.name} matches ${type}</h2>
+            <p>${HARD[type] || profile.match[language]}</p>
+            <div class="chips">${characterChip(type)}</div>
+          </section>
+          <section class="sect">
+            <h3>Other possible matches</h3>
+            <div class="chips">${alternativeChips(alt)}</div>
+          </section>
+          <div class="row">
+            <a class="btn" href="#types">See all 16 types</a>
+            <a class="btn ghost" href="${compatibility.href({ you: type })}">♡ Check compatibility</a>
+          </div>
+        </div>
+      </article>
+    `;
+    localize(view);
+  }
+
   function renderResult({ type, counts, id }) {
     const { char, alt, nick, group, conf } = TYPES[type];
     const character = CHARS[char];
-    const alternatives = alt.map(key => {
-      const match = primaryTypeForChar(key);
-      return `<button type="button" class="chip char" data-show="${match}">
-        ${badge(key, 'sm')}<span class="char-name">${CHARS[key].name}</span><span class="mono">${match}</span>
-      </button>`;
-    }).join('');
     const matchingTypes = typesForChar(char).map(match => typeChip(match, match === type)).join('');
-    const fanTypes = character.fan.map(match => typeChip(match, match === type)).join('');
     const note = id ? legacyNote : `You are viewing the mapping for ${type} without taking the test.`;
     const breakdown = counts
       ? `<h3>How your answers split</h3><p class="note">${answerCount(counts)} questions</p>${axisRows(counts)}`
@@ -192,26 +254,24 @@ const views = (() => {
           </div>
           <div class="sect">
             <h3>Also close to</h3>
-            <div class="chips">${alternatives}</div>
+            <div class="chips">${alternativeChips(alt)}</div>
           </div>
           <div class="sect">
-            <h3>Types ${character.name} covers in this mapping</h3>
+            <h3>Explore ${character.name}’s personality types</h3>
             <div class="chips">${matchingTypes}</div>
           </div>
-          <div class="sect">
-            <h3>How fans read ${character.name}</h3>
-            <div class="chips">${fanTypes}</div>
-            <p class="note">${character.note}</p>
-          </div>
-          <div class="sect">
-            <div class="row">
-              <button class="btn" type="button" id="btn-retake">${id ? 'Retake the test' : 'Take the test'}</button>
-              <button class="btn ghost" type="button" id="btn-copy">${id ? 'Copy my result' : 'Copy character match'}</button>
-              <a class="btn ghost" href="#types">See all 16 types</a>
-              ${id ? `<a class="btn ghost" href="#results">View result history</a>${removeResultButton(id)}` : ''}
+          ${id ? `
+            <div class="sect">
+              <div class="row">
+                <button class="btn" type="button" id="btn-retake">Retake the test</button>
+                <button class="btn ghost" type="button" id="btn-copy">Copy my result</button>
+                <a class="btn ghost" href="#types">See all 16 types</a>
+                <a class="btn ghost" href="#results">View result history</a>
+                ${removeResultButton(id)}
+              </div>
+              <div class="status" id="copy-status" aria-live="polite"></div>
             </div>
-            <div class="status" id="copy-status" aria-live="polite"></div>
-          </div>
+          ` : ''}
         </div>
       </article>
     `;
@@ -222,9 +282,9 @@ const views = (() => {
   }
 
   function copyResult() {
-    const { type, resultId } = $('#screen-result').dataset;
+    const { type } = $('#screen-result').dataset;
     const { nick, char } = TYPES[type];
-    const text = formatResult(type, nick, CHARS[char], Boolean(resultId));
+    const text = formatResult(type, nick, CHARS[char]);
     return copyText(text, $('#copy-status'), 'Result text to copy');
   }
 
@@ -325,5 +385,5 @@ const views = (() => {
     localize(view);
   }
 
-  return { renderPicker, renderLast, renderHistory, renderTypes, renderCharacters, renderResult, copyResult, copyText, typeChip };
+  return { renderPicker, renderLast, renderHistory, renderTypes, renderProfile, renderCharacters, renderResult, copyResult, copyText, typeChip };
 })();

@@ -18,6 +18,12 @@
     return picks.length > 0 && questionIndex < questions.length;
   }
 
+  function profileType() {
+    const [page, query] = location.hash.split('?');
+    const type = new URLSearchParams(query).get('type');
+    return page === '#types' && Object.hasOwn(characterData.TYPES, type) ? type : null;
+  }
+
   function route() {
     const hash = location.hash;
     const name = hash.slice(1).split('?')[0];
@@ -31,7 +37,16 @@
     }
 
     const results = resultHistory.list();
-    if (view === 'types') renderTypes(results[0]?.type);
+    if (view === 'types') {
+      const type = profileType();
+      if (type) {
+        views.renderProfile(type);
+        $('#view-types h1').focus({ preventScroll: true });
+      } else {
+        renderTypes(results[0]?.type);
+      }
+      window.scrollTo(0, 0);
+    }
     if (view === 'characters') renderCharacters();
     if (view === 'test') renderLast(results[0]);
     if (view === 'results') renderHistory(results);
@@ -190,6 +205,8 @@
     if (control.dataset.lang) {
       setLanguage(control.dataset.lang);
       compatibilityView.refreshLanguage();
+      const type = profileType();
+      if (type) views.renderProfile(type);
       return;
     }
     if (control.id === 'btn-resume') return resumeQuiz();
