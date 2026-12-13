@@ -75,7 +75,12 @@ const i18n = (() => {
     applyLanguage();
   }
 
-  function formatResult(type, nickname, character) {
+  function formatResult(type, nickname, character, isPersonal) {
+    if (!isPersonal) {
+      return lang === 'ja'
+        ? `${type}（${JA[nickname]}）にぴったりのちいかわキャラクターは${jaName(character.name)}です。`
+        : `${type} (${nickname}) matches ${character.name} (${character.jp}).`;
+    }
     return lang === 'ja'
       ? `私の診断結果は${type}（${JA[nickname]}）！ ぴったりのちいかわキャラクターは${jaName(character.name)}です。`
       : `I got ${type} (${nickname}). My Chiikawa match: ${character.name} (${character.jp}).`;

@@ -170,7 +170,7 @@ const views = (() => {
             </div>
           </div>
           <div>
-            <div class="eyebrow">Your Chiikawa match</div>
+            <div class="eyebrow">${id ? 'Your Chiikawa match' : 'Character match'}</div>
             <h1 class="res-name" tabindex="-1">${character.name}</h1>
             <div class="res-jp">${character.jp}</div>
           </div>
@@ -205,8 +205,8 @@ const views = (() => {
           </div>
           <div class="sect">
             <div class="row">
-              <button class="btn" type="button" id="btn-retake">Retake the test</button>
-              <button class="btn ghost" type="button" id="btn-copy">Copy my result</button>
+              <button class="btn" type="button" id="btn-retake">${id ? 'Retake the test' : 'Take the test'}</button>
+              <button class="btn ghost" type="button" id="btn-copy">${id ? 'Copy my result' : 'Copy character match'}</button>
               <a class="btn ghost" href="#types">See all 16 types</a>
               ${id ? `<a class="btn ghost" href="#results">View result history</a>${removeResultButton(id)}` : ''}
             </div>
@@ -222,9 +222,9 @@ const views = (() => {
   }
 
   function copyResult() {
-    const { type } = $('#screen-result').dataset;
+    const { type, resultId } = $('#screen-result').dataset;
     const { nick, char } = TYPES[type];
-    const text = formatResult(type, nick, CHARS[char]);
+    const text = formatResult(type, nick, CHARS[char], Boolean(resultId));
     return copyText(text, $('#copy-status'), 'Result text to copy');
   }
 

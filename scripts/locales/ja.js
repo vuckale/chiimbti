@@ -241,6 +241,7 @@ const japaneseTranslations = {
   "Also close to": "次に近いキャラクター",
   "Retake the test": "もう一度診断する",
   "Copy my result": "結果をコピー",
+  "Copy character match": "マッチしたキャラクターをコピー",
   "See all 16 types": "全16タイプを見る",
   "Copied to clipboard.": "クリップボードにコピーしました。",
   "Result text to copy": "コピーする診断結果",
