@@ -217,10 +217,9 @@ const views = (() => {
     const { char, alt, nick, group, conf } = TYPES[type];
     const character = CHARS[char];
     const matchingTypes = typesForChar(char).map(match => typeChip(match, match === type)).join('');
-    const note = id ? legacyNote : `You are viewing the mapping for ${type} without taking the test.`;
     const breakdown = counts
       ? `<h3>How your answers split</h3><p class="note">${answerCount(counts)} questions</p>${axisRows(counts)}`
-      : `<p class="note">${note}</p>`;
+      : `<p class="note">${legacyNote}</p>`;
 
     const result = $(id ? '#screen-result' : '#view-types');
     result.innerHTML = `
@@ -241,6 +240,7 @@ const views = (() => {
             <div class="res-jp">${character.jp}</div>
           </div>
           <p class="res-blurb">${character.blurb}</p>
+          ${id ? '' : `<a class="wiki-link" href="${wikiUrl(char)}" target="_blank" rel="noopener noreferrer">View character on Fandom</a>`}
         </div>
         <div class="res-body">
           <div class="sect">
@@ -248,7 +248,7 @@ const views = (() => {
             <p class="note">Confidence reflects how closely the character and fan readings fit this type. It is not a statistical probability.</p>
             ${HARD[type] ? `<p class="warn"><b>One of the hardest types to map.</b> ${HARD[type]}</p>` : ''}
           </div>
-          <div class="sect">${breakdown}</div>
+          ${id ? `<div class="sect">${breakdown}</div>` : ''}
           <div class="compat-invite">
             <div class="sect">
               <h3>How would you get along?</h3>
@@ -312,11 +312,19 @@ const views = (() => {
   }
 
   function renderTypes(lastType) {
+    const characters = Object.entries(CHARS).map(([key, character]) => `
+      <a class="ccard" href="#types?match=${primaryTypeForChar(key)}">
+        ${badge(key)}
+        <span class="char-name">${character.name}</span>
+        <span class="mono">${typesForChar(key).join(' · ')}</span>
+      </a>
+    `).join('');
+
     const groups = GROUPS.map((group, index) => {
       const cards = Object.entries(TYPES)
         .filter(([, type]) => type.group === index)
         .map(([key, { nick, char, alt, conf }]) => `
-          <a href="#types?match=${key}" class="tcard${key === lastType ? ' me' : ''}" data-mbti-group="${index}">
+          <a href="#types?type=${key}" class="tcard${key === lastType ? ' me' : ''}" data-mbti-group="${index}">
             <div class="hd"><span class="ty">${key}</span><span class="nk">${nick}</span></div>
             <div class="who">${badge(char)}<span>${CHARS[char].name}</span></div>
             <div class="alt">Alternative: ${alt.map(alternative => CHARS[alternative].name).join(', ')}</div>
@@ -338,9 +346,12 @@ const views = (() => {
     view.innerHTML = `
       <div class="stack-lg">
         <div class="stack">
-          <p class="eyebrow">16 of 16 types covered</p>
-          <h2>Every MBTI type, one Chiikawa character</h2>
-          <p class="lede">This is the final mapping behind the test. Tap a type to open its result. The meter shows mapping confidence, not a probability.</p>
+          <h2>Characters</h2>
+          <div class="character-grid">${characters}</div>
+        </div>
+        <div class="stack">
+          <h2>All 16 types</h2>
+          <p class="note">Select a type to read its profile. The meter shows how closely the character matches that type.</p>
         </div>
         ${groups}
         <div class="card stack hard">
@@ -353,42 +364,5 @@ const views = (() => {
     localize(view);
   }
 
-  function renderCharacters() {
-    const cards = Object.entries(CHARS).map(([key, character]) => {
-      const matches = typesForChar(key);
-      const matchedChips = matches.map(type => typeChip(type, true)).join('');
-      const fanChips = character.fan.map(type => typeChip(type, matches.includes(type))).join('');
-      return `
-        <article class="card ccard">
-          <div class="chead">${badge(key, 'lg')}<div><h2>${character.name}</h2><div class="jp">${character.jp}</div></div></div>
-          <p>${character.blurb}</p>
-          <p><a class="wiki-link" href="${wikiUrl(key)}" target="_blank" rel="noopener noreferrer">View character on Fandom</a></p>
-          <div class="sect">
-            <div class="eyebrow">Types in the final mapping</div>
-            <div class="chips">${matchedChips}</div>
-          </div>
-          <div class="sect">
-            <div class="eyebrow">Types fans read for this character</div>
-            <div class="chips">${fanChips}</div>
-            <p class="note">${character.note}</p>
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    const view = $('#view-characters');
-    view.innerHTML = `
-      <div class="stack-lg">
-        <div class="stack">
-          <p class="eyebrow">8 characters · 16 types</p>
-          <h2>Who covers which types</h2>
-          <p class="lede">Characters can represent more than one type where their traits overlap, so the 16 types are covered without forcing exactly two per character.</p>
-        </div>
-        ${cards}
-      </div>
-    `;
-    localize(view);
-  }
-
-  return { renderPicker, renderLast, renderHistory, renderTypes, renderProfile, renderCharacters, renderResult, copyResult, copyText, typeChip };
+  return { renderPicker, renderLast, renderHistory, renderTypes, renderProfile, renderResult, copyResult, copyText, typeChip };
 })();

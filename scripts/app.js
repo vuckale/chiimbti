@@ -2,10 +2,10 @@
   const { AXIS_LABEL, QUESTIONS, ADVANCED_QUESTIONS, scoreAnswers } = quizData;
   const { applyLanguage, localize, setLanguage, translate } = i18n;
   const { loadFandomPortraits } = portraits;
-  const { renderPicker, renderLast, renderHistory, renderTypes, renderCharacters, renderResult, copyResult } = views;
+  const { renderPicker, renderLast, renderHistory, renderTypes, renderResult, copyResult } = views;
 
   const $ = selector => document.querySelector(selector);
-  const VIEWS = ['test', 'compatibility', 'results', 'types', 'characters', 'mbti-guide'];
+  const VIEWS = ['test', 'compatibility', 'results', 'types', 'mbti-guide'];
   const advancedMode = $('#advanced-mode');
   let questions = QUESTIONS;
   let picks = [];
@@ -30,6 +30,7 @@
   }
 
   function route(event) {
+    if (location.hash === '#characters') history.replaceState(history.state, '', '#types');
     const hash = location.hash;
     const name = hash.slice(1).split('?')[0];
     const view = VIEWS.includes(name) ? name : 'test';
@@ -57,7 +58,6 @@
       }
       window.scrollTo(0, history.state?.typesScroll ?? 0);
     }
-    if (view === 'characters') renderCharacters();
     if (view === 'test') renderLast(results[0]);
     if (view === 'results') renderHistory(results);
     if (view === 'compatibility') compatibilityView.open(hash, results[0]?.type);

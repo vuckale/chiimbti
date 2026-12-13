@@ -19,7 +19,6 @@ const i18n = (() => {
     if((m = s.match(/^Resume the test \((\d+) questions\)$/))) return `診断を再開（全${m[1]}問）`;
     if((m = s.match(/^Show result for (\w+)$/))) return `${m[1]}の結果を見る`;
     if((m = s.match(/^Mapping confidence: (.+)$/))) return `マッチングの確からしさ：${JA[m[1]] || m[1]}`;
-    if((m = s.match(/^You are viewing the mapping for (\w+) without taking the test\.$/))) return `診断を受けずに${m[1]}の対応結果を表示しています。`;
     if((m = s.match(/^Explore (.+)’s personality types$/))) return `${jaName(m[1])}の性格タイプを見る`;
     if((m = s.match(/^Why (.+) matches ([A-Z]{4})$/))) return `${jaName(m[1])}が${m[2]}に合う理由`;
     if((m = s.match(/^Alternative: (.+)$/))) return `別の候補：${m[1].split(', ').map(jaName).join('、')}`;
@@ -40,7 +39,7 @@ const i18n = (() => {
       if(trimmed){
         let translated = localString(trimmed);
         // The small secondary label shows the other language, not a duplicate name.
-        if(node.parentElement.matches('.res-jp,.chead .jp') && lang === 'ja'){
+        if(node.parentElement.matches('.res-jp') && lang === 'ja'){
           const c = Object.values(CHARS).find(x => x.jp === trimmed);
           if(c) translated = c.name;
         }

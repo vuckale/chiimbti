@@ -212,7 +212,7 @@ p{margin:0}
 .res-hero .badge.lg{--s:144px}
 .tcard .badge{--s:56px}
 .wiki-link,.foot a{color:inherit;text-underline-offset:3px}
-.wiki-link{font-size:13px;color:var(--muted)}
+.wiki-link{font-size:13px;align-self:flex-start}
 .b-chiikawa{--bg-c:var(--chiikawa-bg);--fg-c:var(--chiikawa-fg)}
 .b-hachiware{--bg-c:var(--hachiware-bg);--fg-c:var(--hachiware-fg)}
 .b-usagi{--bg-c:var(--usagi-bg);--fg-c:var(--usagi-fg)}
@@ -336,9 +336,18 @@ p{margin:0}
 .guide-table th{color:var(--muted);font-weight:700}
 
 /* characters */
-.ccard{display:flex;flex-direction:column;gap:14px}
-.chead{display:flex;align-items:center;gap:14px}
-.chead .jp{font-size:14px;color:var(--muted);font-family:var(--font-display);font-weight:500}
+.character-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ccard{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 4px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:inherit;text-decoration:none}
+.ccard:is(:hover,:focus-visible){border-color:var(--accent-strong)}
+.ccard .badge{--s:60px}
+.ccard .char-name{font-size:17px;overflow-wrap:anywhere;max-width:100%}
+.ccard .mono{font-size:12px;color:var(--muted)}
+@media(max-width:680px){
+  .character-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ccard{padding:8px 4px;gap:2px}
+  .ccard .badge{--s:44px}
+  .ccard .mono{font-size:11px}
+}
 .hard li{margin-bottom:8px}
 .hard ul{margin:0;padding-left:20px}
 .site-footer{margin-top:36px;padding-bottom:16px}
@@ -348,10 +357,8 @@ a.btn{text-decoration:none}
 
 /* Language and character typography */
 :root{--font-character:'Hachi Maru Pop','Hiragino Maru Gothic ProN','Yu Gothic',var(--font-display)}
-.brand-name,.res-name,.res-jp,.chead h2,.chead .jp,.char-name,.tcard .who>span:not(.badge){font-family:var(--font-character);font-weight:400}
+.brand-name,.res-name,.res-jp,.char-name,.tcard .who>span:not(.badge){font-family:var(--font-character);font-weight:400}
 .res-name{line-height:1.35;overflow-wrap:anywhere}
-.chead h2{line-height:1.4;overflow-wrap:anywhere}
-.chead>div{min-width:0}
 .language-switch{display:inline-flex;flex:none;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2)}
 .language-switch button{appearance:none;cursor:pointer;background:transparent;border:1px solid transparent;border-radius:999px;padding:5px 8px;font-size:13px;font-weight:700;color:var(--muted)}
 .language-switch button[aria-pressed="true"]{background:var(--surface);color:var(--fg);border-color:var(--line)}
