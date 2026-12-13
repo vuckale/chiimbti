@@ -18,13 +18,18 @@
     return picks.length > 0 && questionIndex < questions.length;
   }
 
-  function profileType() {
+  function typeDetail() {
     const [page, query] = location.hash.split('?');
-    const type = new URLSearchParams(query).get('type');
-    return page === '#types' && Object.hasOwn(characterData.TYPES, type) ? type : null;
+    if (page !== '#types') return null;
+    const params = new URLSearchParams(query);
+    for (const key of ['type', 'match']) {
+      const type = params.get(key);
+      if (Object.hasOwn(characterData.TYPES, type)) return { key, type };
+    }
+    return null;
   }
 
-  function route() {
+  function route(event) {
     const hash = location.hash;
     const name = hash.slice(1).split('?')[0];
     const view = VIEWS.includes(name) ? name : 'test';
@@ -38,14 +43,19 @@
 
     const results = resultHistory.list();
     if (view === 'types') {
-      const type = profileType();
-      if (type) {
-        views.renderProfile(type);
+      const detail = typeDetail();
+      if (detail) {
+        // Direct links have no in-app page to go back to.
+        if (history.state?.canGoBack === undefined) {
+          history.replaceState({ ...history.state, canGoBack: Boolean(event?.oldURL) }, '');
+        }
+        if (detail.key === 'type') views.renderProfile(detail.type);
+        else renderResult({ type: detail.type });
         $('#view-types h1').focus({ preventScroll: true });
       } else {
         renderTypes(results[0]?.type);
       }
-      window.scrollTo(0, 0);
+      window.scrollTo(0, history.state?.typesScroll ?? 0);
     }
     if (view === 'characters') renderCharacters();
     if (view === 'test') renderLast(results[0]);
@@ -205,9 +215,17 @@
     if (control.dataset.lang) {
       setLanguage(control.dataset.lang);
       compatibilityView.refreshLanguage();
-      const type = profileType();
-      if (type) views.renderProfile(type);
+      const detail = typeDetail();
+      if (detail?.key === 'type') views.renderProfile(detail.type);
       return;
+    }
+    if (control.id === 'types-back') {
+      if (history.state?.canGoBack) history.back();
+      else location.hash = '#types';
+      return;
+    }
+    if (control.closest('#view-types') && control.hash?.startsWith('#types?')) {
+      history.replaceState({ ...history.state, typesScroll: window.scrollY }, '');
     }
     if (control.id === 'btn-resume') return resumeQuiz();
     if (control.id === 'btn-history-test') return canResumeQuiz() ? resumeQuiz() : startQuiz();
@@ -221,8 +239,7 @@
       return;
     }
     if (control.classList.contains('opt')) return choose(control.dataset.pole);
-    if (control.dataset.show) return showResult({ type: control.dataset.show });
-    if (control.dataset.type && control.closest('#picker')) showResult({ type: control.dataset.type });
+    if (control.dataset.type && control.closest('#picker')) location.hash = `#types?match=${control.dataset.type}`;
   });
 
   document.addEventListener('keydown', event => {

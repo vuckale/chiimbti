@@ -141,11 +141,13 @@ const views = (() => {
     }).join('');
   }
 
+  const typesBack = `<button class="linkbtn" id="types-back" type="button"><span aria-hidden="true">←</span> Back</button>`;
+
   function characterChip(type) {
     const { char } = TYPES[type];
-    return `<button type="button" class="chip char" data-show="${type}">
+    return `<a class="chip char" href="#types?match=${type}">
       ${badge(char, 'sm')}<span class="char-name">${CHARS[char].name}</span><span class="mono">${type}</span>
-    </button>`;
+    </a>`;
   }
 
   function alternativeChips(alt) {
@@ -159,6 +161,7 @@ const views = (() => {
     const language = i18n.getLanguage() === 'ja' ? 1 : 0;
     const view = $('#view-types');
     view.innerHTML = `
+      ${typesBack}
       <article class="card res rise">
         <header class="res-hero b-${char}">
           <div class="res-id">
@@ -219,8 +222,9 @@ const views = (() => {
       ? `<h3>How your answers split</h3><p class="note">${answerCount(counts)} questions</p>${axisRows(counts)}`
       : `<p class="note">${note}</p>`;
 
-    const result = $('#screen-result');
+    const result = $(id ? '#screen-result' : '#view-types');
     result.innerHTML = `
+      ${id ? '' : typesBack}
       <article class="card res rise">
         <div class="res-hero b-${char}">
           <div class="res-id">
@@ -275,9 +279,10 @@ const views = (() => {
         </div>
       </article>
     `;
-    result.dataset.type = type;
-    if (id) result.dataset.resultId = id;
-    else delete result.dataset.resultId;
+    if (id) {
+      result.dataset.type = type;
+      result.dataset.resultId = id;
+    }
     localize(result);
   }
 
@@ -311,12 +316,12 @@ const views = (() => {
       const cards = Object.entries(TYPES)
         .filter(([, type]) => type.group === index)
         .map(([key, { nick, char, alt, conf }]) => `
-          <button type="button" class="tcard${key === lastType ? ' me' : ''}" data-mbti-group="${index}" data-show="${key}">
+          <a href="#types?match=${key}" class="tcard${key === lastType ? ' me' : ''}" data-mbti-group="${index}">
             <div class="hd"><span class="ty">${key}</span><span class="nk">${nick}</span></div>
             <div class="who">${badge(char)}<span>${CHARS[char].name}</span></div>
             <div class="alt">Alternative: ${alt.map(alternative => CHARS[alternative].name).join(', ')}</div>
             <div class="conf">${meter(conf)}<span>${CONF_LABEL[conf]}</span>${key === lastType ? '<span class="you">Your result</span>' : ''}</div>
-          </button>
+          </a>
         `).join('');
       return `
         <div class="group" data-mbti-group="${index}">
