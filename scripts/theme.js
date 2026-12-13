@@ -2,6 +2,8 @@
   const key = 'chiikawa-mbti-theme';
   const root = document.documentElement;
   const themeColor = document.querySelector('meta[name="theme-color"]');
+  const favicon = document.querySelector('link[rel="icon"]');
+  const lightIcon = favicon.href;
   let theme = 'light';
   let toggle;
 
@@ -14,6 +16,7 @@
 
   function applyTheme() {
     root.dataset.theme = theme;
+    favicon.href = theme === 'dark' ? favicon.dataset.dark : lightIcon;
     themeColor.content = theme === 'dark' ? '#171D24' : '#D1E3BB';
     toggle?.setAttribute('aria-pressed', String(theme === 'dark'));
   }
