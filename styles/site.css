@@ -624,3 +624,6 @@ a.chip.mbti-type:is(:hover,:focus-visible){text-decoration:underline;text-underl
 :root[data-theme="dark"] :is(.progress,.meter i.on){
   box-shadow:0 0 9px var(--soft-white-glow);
 }
+
+.profile-links summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.profile-links .chips{margin-top:10px}

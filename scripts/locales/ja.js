@@ -1,4 +1,8 @@
 const japaneseTranslations = {
+  "Character and type profiles": "キャラクターと性格タイプの紹介",
+  "Fan interpretations": "ファンによる考察",
+  "Quiz matches": "診断で対応するタイプ",
+  "Take the test": "診断を受ける",
   "Character artwork © Nagano / Chiikawa rights holders.": "キャラクター画像の著作権はナガノさんおよびちいかわの権利者に帰属します。",
   "Chiikawa Wiki (Fandom)": "ちいかわWiki（Fandom）",
   "Official anime character images (fallback)": "アニメ公式キャラクター画像（代替画像）",

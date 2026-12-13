@@ -19,3 +19,11 @@ Research comparing versions of the Big Five Inventory found trade-offs between q
 ## Credits
 
 Character matches are fan interpretations. Chiikawa artwork belongs to Nagano and the respective rights holders.
+
+## Static profile pages
+
+The homepage links to eight character pages under `characters/` and 16 MBTI profiles under `types/`. Each directory contains an `index.html` with the full English profile. JavaScript enables Japanese translations and the theme switcher.
+
+After editing profile data, translations, shared page markup or navigation, run `node scripts/build-profiles.mjs` with Node.js 18 or newer. Commit the updated homepage and generated pages together. Run `node scripts/build-profiles.mjs --check` to check for stale output without writing files.
+
+The generator uses only Node.js built-ins. Deploy the files as-is on a static host that serves directory indexes. To preview clean URLs locally, run `python3 -m http.server 8000` and open <http://localhost:8000/>.

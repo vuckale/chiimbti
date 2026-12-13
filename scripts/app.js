@@ -58,6 +58,9 @@
       }
       window.scrollTo(0, history.state?.typesScroll ?? 0);
     }
+    if (location.protocol === 'file:') {
+      for (const link of document.querySelectorAll('a[data-preview][href$="/"]')) link.pathname += 'index.html';
+    }
     if (view === 'test') renderLast(results[0]);
     if (view === 'results') renderHistory(results);
     if (view === 'compatibility') compatibilityView.open(hash, results[0]?.type);
@@ -222,6 +225,13 @@
     if (control.id === 'types-back') {
       if (history.state?.canGoBack) history.back();
       else location.hash = '#types';
+      return;
+    }
+    // Keep an unfinished quiz in memory while browsing profiles.
+    if (control.dataset.preview && canResumeQuiz() && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      if (control.closest('#view-types')) history.replaceState({ ...history.state, typesScroll: window.scrollY }, '');
+      location.hash = control.dataset.preview;
       return;
     }
     if (control.closest('#view-types') && control.hash?.startsWith('#types?')) {

@@ -155,13 +155,16 @@ const views = (() => {
   }
 
   function renderProfile(type) {
+    const view = $('#view-types');
+    view.innerHTML = typesBack + profileMarkup(type, i18n.getLanguage() === 'ja' ? 1 : 0);
+    localize(view);
+  }
+
+  function profileMarkup(type, language) {
     const { nick, char, group, alt } = TYPES[type];
     const character = CHARS[char];
     const profile = compatibilityData.profiles[type];
-    const language = i18n.getLanguage() === 'ja' ? 1 : 0;
-    const view = $('#view-types');
-    view.innerHTML = `
-      ${typesBack}
+    return `
       <article class="card res rise">
         <header class="res-hero b-${char}">
           <div class="res-id">
@@ -210,7 +213,6 @@ const views = (() => {
         </div>
       </article>
     `;
-    localize(view);
   }
 
   function renderResult({ type, counts, id }) {
@@ -313,7 +315,7 @@ const views = (() => {
 
   function renderTypes(lastType) {
     const characters = Object.entries(CHARS).map(([key, character]) => `
-      <a class="ccard" href="#types?match=${primaryTypeForChar(key)}">
+      <a class="ccard" href="characters/${key}/" data-preview="#types?match=${primaryTypeForChar(key)}">
         ${badge(key)}
         <span class="char-name">${character.name}</span>
         <span class="mono">${typesForChar(key).join(' · ')}</span>
@@ -324,7 +326,7 @@ const views = (() => {
       const cards = Object.entries(TYPES)
         .filter(([, type]) => type.group === index)
         .map(([key, { nick, char, alt, conf }]) => `
-          <a href="#types?type=${key}" class="tcard${key === lastType ? ' me' : ''}" data-mbti-group="${index}">
+          <a href="types/${key.toLowerCase()}/" data-preview="#types?type=${key}" class="tcard${key === lastType ? ' me' : ''}" data-mbti-group="${index}">
             <div class="hd"><span class="ty">${key}</span><span class="nk">${nick}</span></div>
             <div class="who">${badge(char)}<span>${CHARS[char].name}</span></div>
             <div class="alt">Alternative: ${alt.map(alternative => CHARS[alternative].name).join(', ')}</div>
@@ -364,5 +366,5 @@ const views = (() => {
     localize(view);
   }
 
-  return { renderPicker, renderLast, renderHistory, renderTypes, renderProfile, renderResult, copyResult, copyText, typeChip };
+  return { renderPicker, renderLast, renderHistory, renderTypes, renderProfile, profileMarkup, renderResult, copyResult, copyText, typeChip };
 })();
