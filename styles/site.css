@@ -109,6 +109,7 @@ button{font:inherit;color:inherit}
 /* Compensate for the transparent padding around the light circle. */
 .brand-mark[data-brand-theme="light"]{transform:scale(1.19)}
 .brand-label{display:flex;align-items:center;gap:.25em;line-height:1.2;white-space:nowrap}
+.brand-name{transform:translateY(-1px)}
 .brand-decoration{flex:none;width:1.35em;height:auto;pointer-events:none}
 .brand [data-brand-theme="dark"],:root[data-theme="dark"] .brand [data-brand-theme="light"]{display:none}
 :root[data-theme="dark"] .brand [data-brand-theme="dark"]{display:block}
