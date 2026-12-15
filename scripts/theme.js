@@ -4,6 +4,7 @@
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const favicon = document.querySelector('link[rel="icon"]');
   const lightIcon = favicon.href;
+  const darkIcon = new URL(favicon.dataset.dark, document.baseURI).href;
   let theme = 'light';
   let toggle;
 
@@ -16,7 +17,7 @@
 
   function applyTheme() {
     root.dataset.theme = theme;
-    favicon.href = theme === 'dark' ? favicon.dataset.dark : lightIcon;
+    favicon.href = theme === 'dark' ? darkIcon : lightIcon;
     themeColor.content = theme === 'dark' ? '#171D24' : '#D1E3BB';
     toggle?.setAttribute('aria-pressed', String(theme === 'dark'));
   }

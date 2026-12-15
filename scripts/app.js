@@ -14,6 +14,37 @@
   let pendingAnswer = false;
   let answerTimer = null;
 
+  // Keep the quiz in memory while switching between the two homepage URLs.
+  const languageLinks = [...document.querySelectorAll('a[data-lang]')];
+  for (const link of languageLinks) {
+    // Resolve once so changing the document path doesn't move the switcher targets.
+    link.href = new URL(link.getAttribute('href'), document.baseURI).href;
+    if (location.protocol === 'file:') link.pathname += 'index.html';
+  }
+
+  function updateFileLinks() {
+    const home = languageLinks.find(link => link.dataset.lang === i18n.getLanguage());
+    for (const link of document.querySelectorAll('a[data-preview]')) {
+      link.dataset.path ??= link.getAttribute('href');
+      link.href = new URL(link.dataset.path + 'index.html', home.href).href;
+    }
+  }
+
+  function switchLanguage(lang) {
+    setLanguage(lang);
+    if (location.protocol === 'file:') updateFileLinks();
+    document.querySelector('link[rel="canonical"]').href =
+      document.querySelector(`link[hreflang="${lang}"]`).href;
+    compatibilityView.refreshLanguage();
+    const detail = typeDetail();
+    if (detail?.key === 'type') views.renderProfile(detail.type);
+  }
+
+  window.addEventListener('popstate', () => {
+    const current = languageLinks.find(link => link.pathname === location.pathname);
+    if (current && current.dataset.lang !== i18n.getLanguage()) switchLanguage(current.dataset.lang);
+  });
+
   function canResumeQuiz() {
     return picks.length > 0 && questionIndex < questions.length;
   }
@@ -59,7 +90,7 @@
       window.scrollTo(0, history.state?.typesScroll ?? 0);
     }
     if (location.protocol === 'file:') {
-      for (const link of document.querySelectorAll('a[data-preview][href$="/"]')) link.pathname += 'index.html';
+      updateFileLinks();
     }
     if (view === 'test') renderLast(results[0]);
     if (view === 'results') renderHistory(results);
@@ -216,10 +247,12 @@
       return;
     }
     if (control.dataset.lang) {
-      setLanguage(control.dataset.lang);
-      compatibilityView.refreshLanguage();
-      const detail = typeDetail();
-      if (detail?.key === 'type') views.renderProfile(detail.type);
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      control.hash = location.hash;
+      control.search = location.search;
+      event.preventDefault();
+      if (location.protocol !== 'file:') history.replaceState(history.state, '', control.href);
+      switchLanguage(control.dataset.lang);
       return;
     }
     if (control.id === 'types-back') {
@@ -277,8 +310,8 @@
     if (clearRemovedResult()) showHome();
     route();
   });
+  applyLanguage();
   renderPicker();
   route();
-  applyLanguage();
   loadFandomPortraits();
 })();

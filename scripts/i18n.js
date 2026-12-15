@@ -2,10 +2,10 @@ const i18n = (() => {
   const { CHARS } = characterData;
   const JA = japaneseTranslations;
 
-  const LANG_KEY = 'chiikawa-mbti-lang';
-  let lang = 'en';
-  try { const saved = localStorage.getItem(LANG_KEY); lang = ['en','ja'].includes(saved) ? saved : (navigator.language.toLowerCase().startsWith('ja') ? 'ja' : 'en'); }
-  catch(e) { lang = navigator.language.toLowerCase().startsWith('ja') ? 'ja' : 'en'; }
+  let lang = document.documentElement.lang;
+  // Seed the original English text for the pretranslated Japanese homepage.
+  const english = new Map(lang === 'ja' ? Object.entries(JA).map(([en, ja]) => [ja, en]) : []);
+  const source = value => english.get(value) ?? value;
 
   const originalText = new WeakMap(), originalAttrs = new WeakMap();
   function jaName(name){ return JA[name] || name; }
@@ -33,7 +33,10 @@ const i18n = (() => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let node;
     while((node = walker.nextNode())){
-      if(!originalText.has(node)) originalText.set(node, node.nodeValue);
+      if(!originalText.has(node)) {
+        const key = node.nodeValue.trim();
+        originalText.set(node, node.nodeValue.replace(key, source(key)));
+      }
       const original = originalText.get(node);
       const trimmed = original.trim();
       if(trimmed){
@@ -49,7 +52,7 @@ const i18n = (() => {
     const elements = [...root.querySelectorAll('[aria-label]')];
     if(root.hasAttribute('aria-label')) elements.push(root);
     elements.forEach(el => {
-      if(!originalAttrs.has(el)) originalAttrs.set(el,el.getAttribute('aria-label'));
+      if(!originalAttrs.has(el)) originalAttrs.set(el,source(el.getAttribute('aria-label')));
       el.setAttribute('aria-label',localString(originalAttrs.get(el)));
     });
     const times = root.querySelectorAll('time[datetime]');
@@ -58,19 +61,19 @@ const i18n = (() => {
       times.forEach(time => time.textContent = formatter.format(new Date(time.dateTime)));
     }
   }
-  const metaOriginal = [...document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"]')].map(el=>[el,el.content]);
-  const titleOriginal = document.title;
+  const metaOriginal = [...document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"]')].map(el=>[el,source(el.content)]);
+  const titleOriginal = source(document.title);
   function applyLanguage(){
     document.documentElement.lang = lang;
     document.title = localString(titleOriginal);
     metaOriginal.forEach(([el,s])=>el.content=localString(s));
-    document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+    document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-current', b.dataset.lang === lang ? 'page' : 'false'));
     localize(document.querySelector('.shell'));
+    english.clear();
   }
   function setLanguage(next){
     if(!['en','ja'].includes(next)) return;
     lang = next;
-    try{localStorage.setItem(LANG_KEY,lang);}catch(e){}
     applyLanguage();
   }
 

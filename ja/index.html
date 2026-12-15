@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <!-- locales:start -->
+  <link rel="canonical" href="https://vuckale.github.io/chiimbti/ja/">
+  <link rel="alternate" hreflang="en" href="https://vuckale.github.io/chiimbti/">
+  <link rel="alternate" hreflang="ja" href="https://vuckale.github.io/chiimbti/ja/">
+  <link rel="alternate" hreflang="x-default" href="https://vuckale.github.io/chiimbti/">
+  <!-- locales:end -->
+  <title>ちいかわ × MBTI 性格診断</title>
+  <meta name="description" content="全20問または全36問の非公式ちいかわMBTI診断。相性のよいキャラクターを見つけて、16タイプの特徴を楽しく学べます。">
+  <meta name="theme-color" content="#D1E3BB">
+  <link rel="icon" type="image/png" href="../assets/daytime/chiikawa_pink_circle.png" data-dark="../assets/evening/chiikawa_night_circle.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ちいかわ × MBTI 性格診断">
+  <meta property="og:description" content="MBTIをヒントに、あなたにぴったりなちいかわキャラクターを見つけよう。全16タイプを紹介する非公式ファン診断です。">
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <script src="../scripts/theme.js"></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&family=Hachi+Maru+Pop&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+  <link rel="stylesheet" href="../styles/site.css?v=locale-links">
+  <script src="../scripts/analytics.js"></script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KM4QRZSH"></script>
+  <script src="../scripts/quiz-data.js" defer></script>
+  <script src="../scripts/character-data.js" defer></script>
+  <script src="../scripts/result-history.js" defer></script>
+  <script src="../scripts/locales/ja.js" defer></script>
+  <script src="../scripts/i18n.js" defer></script>
+  <script src="../scripts/portraits.js" defer></script>
+  <script src="../scripts/compatibility-data.js" defer></script>
+  <script src="../scripts/compatibility.js" defer></script>
+  <script src="../scripts/views.js" defer></script>
+  <script src="../scripts/compatibility-view.js" defer></script>
+  <script src="../scripts/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <a class="brand" href="#test">
+        <img class="brand-mark" data-brand-theme="light" src="../assets/daytime/chiikawa_pink_circle.png" width="44" height="44" alt="">
+        <img class="brand-mark" data-brand-theme="dark" src="../assets/evening/chiikawa_night_circle.png" width="44" height="44" alt="">
+        <span class="brand-label">
+          <span class="brand-name">Chii</span>
+          <img class="brand-decoration" data-brand-theme="light" src="../assets/daytime/chiikawa_weed.png" width="201" height="128" alt="">
+          <img class="brand-decoration" data-brand-theme="dark" src="../assets/evening/glowing_white_mushrooms.png" width="206" height="152" alt="">
+          <b>×</b> MBTI
+        </span>
+      </a>
+      <nav class="tabs" aria-label="メニュー">
+        <a href="#test" data-view="test">診断</a>
+        <a href="#compatibility" data-view="compatibility">♡ 相性診断</a>
+        <a href="#results" data-view="results">結果履歴</a>
+        <a href="#types" data-view="types">探す</a>
+        <a href="#mbti-guide" data-view="mbti-guide">MBTIガイド</a>
+      </nav>
+      <div class="nav-controls">
+        <div class="language-switch" role="group" aria-label="Language / 言語">
+          <a data-lang="en" lang="en" aria-current="false" href="../">EN</a>
+          <a data-lang="ja" lang="ja" aria-current="page" href="../ja/">日本語</a>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="ダークテーマ" aria-pressed="false">
+          <span class="theme-star" aria-hidden="true"><span class="theme-star-face"></span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section id="view-test">
+        <div id="screen-start" class="stack-lg">
+          <div class="hero">
+            <h1>あなたの性格にぴったりなちいかわキャラクターは？</h1>
+            <p class="lede">日常の二択質問に答えて、あなたのMBTIタイプと相性のよいちいかわキャラクターを見つけよう！</p>
+            <div class="quiz-mode">
+              <label>
+                <input type="checkbox" role="switch" id="advanced-mode" autocomplete="off" aria-describedby="test-length">
+                <span>じっくり診断モード</span>
+              </label>
+              <p class="note" id="test-length" aria-live="polite">全20問 · 約3分</p>
+            </div>
+            <div class="row">
+              <button class="btn" id="btn-start" type="button">診断スタート</button>
+              <button class="btn" id="btn-resume" type="button" hidden>診断を再開</button>
+              <button class="btn ghost" id="btn-restart" type="button" hidden>最初からやり直す</button>
+            </div>
+          </div>
+          <div id="last-result" hidden></div>
+          <div class="card stack">
+            <h3>自分のタイプを知っている方へ</h3>
+            <p class="note">タイプを選ぶと、診断を受けずにキャラクターとの対応を見ることができます。</p>
+            <div class="chips" id="picker-legend"></div>
+            <div class="picker" id="picker"></div>
+            <!-- profiles:start -->
+            <details class="profile-links">
+              <summary>キャラクターと性格タイプの紹介</summary>
+              <div class="chips">
+                <a class="chip char-name" href="characters/chiikawa/" data-preview="#types?match=INFP">ちいかわ</a>
+                <a class="chip char-name" href="characters/hachiware/" data-preview="#types?match=ESFJ">ハチワレ</a>
+                <a class="chip char-name" href="characters/usagi/" data-preview="#types?match=ESTP">うさぎ</a>
+                <a class="chip char-name" href="characters/rakko/" data-preview="#types?match=ISTJ">ラッコ</a>
+                <a class="chip char-name" href="characters/furuhonya/" data-preview="#types?match=INFJ">古本屋（カニちゃん）</a>
+                <a class="chip char-name" href="characters/shisa/" data-preview="#types?match=ISFJ">シーサー</a>
+                <a class="chip char-name" href="characters/momonga/" data-preview="#types?match=ENTP">モモンガ</a>
+                <a class="chip char-name" href="characters/kurimanju/" data-preview="#types?match=ISTP">くりまんじゅう</a>
+              </div>
+              <div class="chips">
+                <a data-preview="#types?type=INTJ" class="chip mono mbti-type" data-mbti-group="0" href="types/intj/">INTJ</a>
+                <a data-preview="#types?type=INTP" class="chip mono mbti-type" data-mbti-group="0" href="types/intp/">INTP</a>
+                <a data-preview="#types?type=ENTJ" class="chip mono mbti-type" data-mbti-group="0" href="types/entj/">ENTJ</a>
+                <a data-preview="#types?type=ENTP" class="chip mono mbti-type" data-mbti-group="0" href="types/entp/">ENTP</a>
+                <a data-preview="#types?type=INFJ" class="chip mono mbti-type" data-mbti-group="1" href="types/infj/">INFJ</a>
+                <a data-preview="#types?type=INFP" class="chip mono mbti-type" data-mbti-group="1" href="types/infp/">INFP</a>
+                <a data-preview="#types?type=ENFJ" class="chip mono mbti-type" data-mbti-group="1" href="types/enfj/">ENFJ</a>
+                <a data-preview="#types?type=ENFP" class="chip mono mbti-type" data-mbti-group="1" href="types/enfp/">ENFP</a>
+                <a data-preview="#types?type=ISTJ" class="chip mono mbti-type" data-mbti-group="2" href="types/istj/">ISTJ</a>
+                <a data-preview="#types?type=ISFJ" class="chip mono mbti-type" data-mbti-group="2" href="types/isfj/">ISFJ</a>
+                <a data-preview="#types?type=ESTJ" class="chip mono mbti-type" data-mbti-group="2" href="types/estj/">ESTJ</a>
+                <a data-preview="#types?type=ESFJ" class="chip mono mbti-type" data-mbti-group="2" href="types/esfj/">ESFJ</a>
+                <a data-preview="#types?type=ISTP" class="chip mono mbti-type" data-mbti-group="3" href="types/istp/">ISTP</a>
+                <a data-preview="#types?type=ISFP" class="chip mono mbti-type" data-mbti-group="3" href="types/isfp/">ISFP</a>
+                <a data-preview="#types?type=ESTP" class="chip mono mbti-type" data-mbti-group="3" href="types/estp/">ESTP</a>
+                <a data-preview="#types?type=ESFP" class="chip mono mbti-type" data-mbti-group="3" href="types/esfp/">ESFP</a>
+              </div>
+            </details>
+            <!-- profiles:end -->
+          </div>
+        </div>
+
+        <div id="screen-quiz" hidden>
+          <div class="qtop"><span id="q-count">全20問中 1問目</span><span id="q-axis" class="mono"></span></div>
+          <div class="progress" role="progressbar" aria-label="診断の進み具合" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="q-progress"><i></i></div>
+          <div id="q-card" class="rise">
+            <p class="qtext" id="q-text"></p>
+            <div class="opts" id="q-opts"></div>
+          </div>
+          <div class="qfoot">
+            <button class="linkbtn" id="btn-back" type="button">戻る</button>
+            <span>キーボード操作：1 または A、2 または B、← で戻る</span>
+          </div>
+        </div>
+
+        <div id="screen-result" hidden></div>
+      </section>
+
+      <section id="view-compatibility" class="stack-lg" hidden>
+        <div class="sect">
+          <h1>MBTI相性診断</h1>
+          <p class="lede">二人のMBTIタイプを選んで、恋愛や友情でどんな組み合わせになるか、ちいかわのキャラクターと一緒に見てみよう。</p>
+        </div>
+        <form class="card compat-form stack">
+          <fieldset class="compat-modes">
+            <legend>関係を選ぶ</legend>
+            <label>
+              <input type="radio" name="mode" value="romance" checked>
+              <span><span aria-hidden="true">♡</span> <span>恋愛</span></span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="friendship">
+              <span><span aria-hidden="true">✦</span> <span>友情</span></span>
+            </label>
+          </fieldset>
+          <div class="compat-pickers">
+            <div class="compat-picker">
+              <label for="compat-you">自分のタイプ</label>
+              <select id="compat-you" name="you" required>
+                <option value="" disabled selected>選択</option>
+              </select>
+              <div class="compat-preview" aria-live="polite"></div>
+            </div>
+            <span class="compat-connector" aria-hidden="true"></span>
+            <div class="compat-picker">
+              <label for="compat-other">相手のタイプ</label>
+              <select id="compat-other" name="other" required>
+                <option value="" disabled selected>選択</option>
+              </select>
+              <div class="compat-preview" aria-live="polite"></div>
+            </div>
+          </div>
+          <button type="submit" class="btn">相性を見る</button>
+        </form>
+        <article class="compat-result stack" aria-labelledby="compat-result-title" hidden></article>
+      </section>
+      <section id="view-results" class="stack-lg" hidden>
+        <div class="sect">
+          <div class="history-header row">
+            <h1 id="history-title" tabindex="-1">診断結果の履歴</h1>
+            <button class="btn" id="btn-history-test" type="button">診断を受ける</button>
+          </div>
+          <p class="note">診断結果の履歴はこのブラウザーに保存されます。</p>
+        </div>
+        <div id="result-history" class="stack"></div>
+      </section>
+      <section id="view-types" hidden></section>
+      <section id="view-mbti-guide" hidden>
+        <div class="stack-lg">
+          <div class="stack">
+            <p class="eyebrow">やさしい入門ガイド</p>
+            <h1>MBTIを知る</h1>
+            <p class="lede">MBTIは性格の好みや傾向を理解するための枠組みです。4つの指標の組み合わせから、INFPやESTJなどの4文字のタイプが決まります。このガイドでは、ファン診断で使われる文字の基本を紹介します。</p>
+          </div>
+          <article class="card guide-section">
+            <h2>MBTIとは？</h2>
+            <p>MBTIはMyers-Briggs Type Indicator（マイヤーズ＝ブリッグス・タイプ指標）の略です。性格の傾向を16種類の4文字のタイプで表す枠組みで、各文字は4つの対になる指標から選ばれます。</p>
+            <p>MBTIは、コミュニケーションや情報の受け取り方、意思決定、日常生活の過ごし方を振り返るための言葉として使われることがあります。人のすべてを説明できるわけではなく、タイプを固定的なアイデンティティと考えるべきではありません。</p>
+          </article>
+          <div class="guide-section">
+            <h2>4つの指標</h2>
+            <div class="guide-grid">
+              <article class="card guide-card">
+                <div class="letters">E / I</div>
+                <h3>エネルギーをどこに向けるか</h3>
+                <p><b>外向（E）</b><br>人との交流や活動、外の世界との関わりを楽しむ傾向があります。</p>
+                <p><b>内向（I）</b><br>内省や静かな環境、自分の中で考えを整理する時間を好む傾向があります。</p>
+              </article>
+              <article class="card guide-card">
+                <div class="letters">S / N</div>
+                <h3>情報をどう受け取るか</h3>
+                <p><b>感覚（S）</b><br>具体的な情報や細部、実際に観察できることに注目する傾向があります。</p>
+                <p><b>直観（N）</b><br>共通点や可能性、考え同士のつながりに注目する傾向があります。</p>
+              </article>
+              <article class="card guide-card">
+                <div class="letters">T / F</div>
+                <h3>意思決定で何を重視するか</h3>
+                <p><b>思考（T）</b><br>論理性、一貫性、客観的な基準を重視する傾向があります。</p>
+                <p><b>感情（F）</b><br>価値観や人との関係、人に与える影響を重視する傾向があります。</p>
+              </article>
+              <article class="card guide-card">
+                <div class="letters">J / P</div>
+                <h3>予定や外の世界にどう向き合うか</h3>
+                <p><b>判断（J）</b><br>計画性や決断、物事が決まっている状態を好む傾向があります。</p>
+                <p><b>知覚（P）</b><br>柔軟性や選択肢を大切にし、状況に応じて対応することを好む傾向があります。</p>
+              </article>
+            </div>
+            <p class="note">あくまで大まかな傾向であり、決まりではありません。たとえば、内向型だからといって人見知りとは限らず、感情型だからといって感情的で論理性に欠けるわけではありません。</p>
+          </div>
+          <article class="card guide-section">
+            <h2>16タイプはどう決まる？</h2>
+            <p>4つの指標からそれぞれ一方を選ぶと、4文字の組み合わせになります。たとえばINFPは内向・直観・感情・知覚の組み合わせです。全部で16通りあります。</p>
+            <div class="guide-grid">
+              <div class="guide-callout" data-mbti-group="0">
+                <b>NT · 分析家</b>
+                <p>発想や仕組み、論理的な問題解決が特徴とされます。</p>
+              </div>
+              <div class="guide-callout" data-mbti-group="1">
+                <b>NF · 外交官</b>
+                <p>価値観や意味、人への理解が特徴とされます。</p>
+              </div>
+              <div class="guide-callout" data-mbti-group="2">
+                <b>SJ · 番人</b>
+                <p>実用性や信頼性、計画性が特徴とされます。</p>
+              </div>
+              <div class="guide-callout" data-mbti-group="3">
+                <b>SP · 探検家</b>
+                <p>柔軟性や行動力、目の前の状況への対応が特徴とされます。</p>
+              </div>
+            </div>
+            <p class="note">これらのグループ名はMBTI風の解説でよく使われる分類名であり、タイプに追加される文字ではありません。このサイトでは16Personalitiesで親しまれている色分けを使用しています。NTは紫、NFは緑、SJは青、SPは黄です。これらの色はMBTIの公式な基準ではありません。</p>
+          </article>
+          <article class="card guide-section">
+            <h2>このちいかわ診断でのMBTIの使い方</h2>
+            <p>通常の診断は全20問で、4つの指標について各5問あります。じっくり診断モードでは各9問、全36問で、より幅広い日常の場面について聞きます。回答から4文字のタイプを出し、相性のよいちいかわキャラクターを見つけます。</p>
+            <p>キャラクターとの対応はファンによる解釈であり、公式のタイプ設定ではありません。複数のタイプに共通する特徴を持つキャラクターもいます。1人のキャラクターに対応づけるのは結果を楽しく紹介するためで、科学的な結論ではありません。</p>
+            <div class="row">
+              <a class="btn" href="#test">診断を受ける</a>
+              <a class="btn ghost" href="#types">全16タイプを見る</a>
+            </div>
+          </article>
+          <article class="card guide-section">
+            <h2>MBTIでわかること・わからないこと</h2>
+            <ul class="hard">
+              <li><b>自分を振り返るきっかけになります。</b> さまざまな場面で、自分にとって何が心地よく自然なのかを考えるヒントになります。</li>
+              <li><b>医学的・心理学的な診断ではありません。</b> MBTIは心の病気を診断したり、人の価値や能力、可能性を測定したりするものではありません。</li>
+              <li><b>人は4文字では表しきれません。</b> 行動は状況や経験、文化、環境によって変わります。</li>
+              <li><b>結果は絶対的なものではありません。</b> 質問票や受ける日が違えば、結果が変わることもあります。この診断は検証済みの心理検査ではなく、娯楽や自己理解のきっかけとして楽しんでください。</li>
+            </ul>
+            <p class="note">このサイトは非公式のファンプロジェクトです。The Myers-Briggs Companyやちいかわ公式とは関係がなく、公認・協賛を受けているものでもありません。</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p class="foot">キャラクターの公式紹介、Personality Databaseの投票、日本のファンによるMBTI考察を参考にした非公式のファン解釈です。ナガノさんが公表したMBTIタイプではなく、ちいかわ公式とは関係ありません。</p>
+      <p class="foot"><span>キャラクター画像の著作権はナガノさんおよびちいかわの権利者に帰属します。</span> <a href="https://chiikawa.fandom.com/wiki/Category:Characters" target="_blank" rel="noopener noreferrer">ちいかわWiki（Fandom）</a> · <a href="https://www.anime-chiikawa.jp/chara.html" target="_blank" rel="noopener noreferrer">アニメ公式キャラクター画像（代替画像）</a></p>
+    </footer>
+  </div>
+</body>
+</html>

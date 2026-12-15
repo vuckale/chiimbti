@@ -20,9 +20,11 @@ Research comparing versions of the Big Five Inventory found trade-offs between q
 
 Character matches are fan interpretations. Chiikawa artwork belongs to Nagano and the respective rights holders.
 
-## Static profile pages
+## English and Japanese pages
 
-The homepage links to eight character pages under `characters/` and 16 MBTI profiles under `types/`. Each directory contains an `index.html` with the full English profile. JavaScript enables Japanese translations and the theme switcher.
+The homepage links to eight character pages under `characters/` and 16 MBTI profiles under `types/`. The Japanese homepage and matching profiles live under `ja/`. Each URL serves complete HTML in its own language. The language switcher links to the equivalent page and keeps an active quiz in memory on the web.
+
+Edit the root `index.html` and the scripts in `scripts/`. The generator owns the marked sections of the homepage, both sets of profiles and all of `ja/`. The `siteRoot` setting in `scripts/build-profiles.mjs` points to the GitHub Pages test site at `https://vuckale.github.io/chiimbti/`. Before moving to a production domain, change that setting to the new public URL with a trailing slash and regenerate the pages. This updates canonical and alternate language URLs. English is the default for other languages.
 
 After editing profile data, translations, shared page markup or navigation, run `node scripts/build-profiles.mjs` with Node.js 18 or newer. Commit the updated homepage and generated pages together. Run `node scripts/build-profiles.mjs --check` to check for stale output without writing files.
 

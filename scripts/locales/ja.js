@@ -1,4 +1,6 @@
 const japaneseTranslations = {
+  "20 questions · about 3 minutes": "全20問 · 約3分",
+  "Question 1 of 20": "全20問中 1問目",
   "Character and type profiles": "キャラクターと性格タイプの紹介",
   "Fan interpretations": "ファンによる考察",
   "Quiz matches": "診断で対応するタイプ",

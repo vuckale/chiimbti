@@ -356,8 +356,8 @@ a.btn{text-decoration:none}
 .brand-name,.res-name,.res-jp,.char-name,.tcard .who>span:not(.badge){font-family:var(--font-character);font-weight:400}
 .res-name{line-height:1.35;overflow-wrap:anywhere}
 .language-switch{display:inline-flex;flex:none;gap:3px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2)}
-.language-switch button{appearance:none;cursor:pointer;background:transparent;border:1px solid transparent;border-radius:999px;padding:5px 8px;font-size:13px;font-weight:700;color:var(--muted)}
-.language-switch button[aria-pressed="true"]{background:var(--surface);color:var(--fg);border-color:var(--line)}
+.language-switch a{text-decoration:none;cursor:pointer;background:transparent;border:1px solid transparent;border-radius:999px;padding:5px 8px;font-size:13px;font-weight:700;color:var(--muted)}
+.language-switch a[aria-current="page"]{background:var(--surface);color:var(--fg);border-color:var(--line)}
 :root[lang="ja"]{--font-body:'DM Sans','Hiragino Sans','Yu Gothic',Meiryo,system-ui,sans-serif}
 :root[lang="ja"] .eyebrow,:root[lang="ja"] .res-nick{letter-spacing:.02em}
 :root[lang="ja"] #q-axis{font-family:var(--font-body)}
@@ -368,7 +368,7 @@ a.btn{text-decoration:none}
   .top{gap:7px}
   .nav-controls{gap:5px}
   .tabs a{padding:7px 6px}
-  .language-switch button{padding-inline:5px}
+  .language-switch a{padding-inline:5px}
   .card{padding:20px}
   .card.res{padding:0}
 }
