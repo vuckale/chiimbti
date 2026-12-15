@@ -29,3 +29,9 @@ Edit the root `index.html` and the scripts in `scripts/`. The generator owns the
 After editing profile data, translations, shared page markup or navigation, run `node scripts/build-profiles.mjs` with Node.js 18 or newer. Commit the updated homepage and generated pages together. Run `node scripts/build-profiles.mjs --check` to check for stale output without writing files.
 
 The generator uses only Node.js built-ins. Deploy the files as-is on a static host that serves directory indexes. To preview clean URLs locally, run `python3 -m http.server 8000` and open <http://localhost:8000/>.
+
+## Search indexing
+
+The same generator creates `sitemap.xml`, a sitemap directive in `robots.txt`, and JSON-LD for every page. The sitemap lists the English and Japanese canonical URLs. The homepage data describes the quiz and its visible FAQ. Profile pages describe the subject and breadcrumb trail. After changing FAQ copy or the public site URL, regenerate and commit these files with the HTML.
+
+On GitHub Pages the project lives under `/chiimbti/`. Google reads robots.txt at the host root, so the project's copy only takes effect when deployed at a domain root. To request indexing of the test deployment, submit `https://vuckale.github.io/chiimbti/sitemap.xml` in the verified property's Google Search Console Sitemaps report. For a production launch, use the regenerated sitemap on the production domain.
