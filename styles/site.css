@@ -59,7 +59,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size
         rgb(250 252 245 / .8) max(0px,calc(50% - 464px)),
         rgb(250 252 245 / .8) min(100%,calc(50% + 464px)),
         rgb(250 252 245 / .3)),
-      url("../assets/daytime/background.png") center / cover no-repeat;
+      url("../assets/daytime/background.webp") center / cover no-repeat;
   }
 }
 :root[data-theme="dark"] body{
@@ -78,7 +78,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size
     opacity:.38;
     background:
       linear-gradient(90deg,var(--bg) 8%,rgb(23 29 36 / .6) 52%,transparent 86%),
-      url("../assets/evening/night.gif") 72% center / cover no-repeat;
+      url("../assets/evening/night.webp") 72% center / cover no-repeat;
     mask-image:linear-gradient(transparent,#000 24%,#000 72%,transparent);
   }
 }
