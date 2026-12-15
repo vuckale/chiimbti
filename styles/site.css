@@ -623,3 +623,7 @@ a.chip.mbti-type:is(:hover,:focus-visible){text-decoration:underline;text-underl
 
 .profile-links summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .profile-links .chips{margin-top:10px}
+
+.quiz-faq details{border-top:1px solid var(--line);padding-top:12px}
+.quiz-faq summary{cursor:pointer;font-weight:700;padding-block:4px}
+.quiz-faq details p{margin-block:8px;max-width:65ch}
