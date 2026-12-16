@@ -627,3 +627,112 @@ a.chip.mbti-type:is(:hover,:focus-visible){text-decoration:underline;text-underl
 .quiz-faq details{border-top:1px solid var(--line);padding-top:12px}
 .quiz-faq summary{cursor:pointer;font-weight:700;padding-block:4px}
 .quiz-faq details p{margin-block:8px;max-width:65ch}
+
+/* Weeding certificate. Keep the hit area flat while the printed card tilts. */
+.res-hero.cert-hero{align-items:center;text-align:center;padding:24px 16px}
+.cert-hero .row{justify-content:center;align-items:center}
+.cert-stage{
+  width:min(100%,520px);
+  aspect-ratio:1.64;
+  container-type:inline-size;
+  perspective:1100px;
+  touch-action:pan-y pinch-zoom;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.certificate{
+  position:relative;
+  height:100%;
+  padding:2.1cqw;
+  border:.46cqw solid #47392e;
+  border-radius:5.7cqw;
+  background:linear-gradient(115deg,#c7e4a5,#eff6cc 45%,#bedba2);
+  color:#412e2a;
+  box-shadow:0 .65cqw #91ad82,0 1cqw #52473c,0 3cqw 5cqw -1.6cqw #35271f55;
+  transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));
+  transition:transform .19s ease-out;
+  font-family:var(--font-display);
+  line-height:1.1;
+}
+.cert-paper{
+  position:relative;
+  height:100%;
+  border:.5cqw solid;
+  border-radius:3.6cqw;
+  background:linear-gradient(125deg,#fffef7,#fff8e4);
+  display:grid;
+  grid-template-columns:61% 39%;
+  grid-template-rows:40% 43% 17%;
+}
+.cert-weed{
+  position:absolute;
+  top:-.9cqw;
+  left:25%;
+  width:10%;
+  height:12%;
+  background:url("../assets/daytime/chiikawa_weed.webp") center/contain no-repeat;
+}
+.cert-title,.cert-grade,.cert-person{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.cert-title{padding-top:4cqw;border-bottom:.48cqw solid}
+.cert-title strong{font:900 6.4cqw/1.1 var(--font-character);letter-spacing:.055em}
+.cert-title span{margin-top:1cqw;font-size:2.9cqw;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.cert-grade{padding-right:5cqw}
+.cert-grade strong{font:900 12.2cqw/1 var(--font-display);letter-spacing:.055em}
+.cert-grade span{font-size:4cqw;font-weight:700;margin-top:.7cqw}
+.cert-person{grid-column:2;grid-row:1/4;border-left:.48cqw solid;gap:2cqw}
+.cert-person .badge{
+  width:84%;
+  height:70%;
+  border:.42cqw solid #47392e;
+  border-radius:1.4cqw;
+  background:linear-gradient(#8acaf1,#eefbff 85%);
+  color:#37546a;
+  font-size:15cqw;
+}
+.cert-person .portrait{padding:1cqw}
+.cert-person .res-name{font:700 4.65cqw/1.15 var(--font-display);letter-spacing:0;color:inherit;text-shadow:none}
+.cert-footer{
+  display:flex;
+  justify-content:space-evenly;
+  align-items:center;
+  border-top:.38cqw solid;
+  padding-right:4cqw;
+  font:500 3cqw/1 var(--font-mono);
+}
+.cert-stamp{
+  position:absolute;
+  left:52%;
+  bottom:14%;
+  display:grid;
+  place-items:center;
+  width:13.6cqw;
+  aspect-ratio:1;
+  border:.65cqw solid;
+  outline:.3cqw solid;
+  outline-offset:-1.35cqw;
+  border-radius:50%;
+  font-size:4.7cqw;
+  font-weight:900;
+  color:#bf4035;
+  background:#fff8e9de;
+  transform:rotate(-14deg);
+}
+.certificate::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(112deg,transparent 36%,#ffffff50 48%,#fff2 53%,transparent 60%) var(--shine,100%) 50% / 230% 100%;
+  transition:background-position .22s ease-out;
+}
+.cert-hint{margin-top:6px;font-size:13px}
+@media (prefers-reduced-motion:reduce){
+  .certificate{transform:none;transition:none}
+  .certificate::after,.cert-hint{display:none}
+}

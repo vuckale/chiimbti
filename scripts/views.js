@@ -16,7 +16,7 @@ const views = (() => {
 
   function savedResultActions(id) {
     return `<div class="row">
-      <button class="btn ghost" type="button" data-view-result="${id}">View</button>
+      <button class="btn ghost" type="button" data-view-result="${id}">View certificate</button>
       ${removeResultButton(id)}
     </div>`;
   }
@@ -215,8 +215,64 @@ const views = (() => {
     `;
   }
 
-  function renderResult({ type, counts, id }) {
-    const { char, alt, nick, group, conf } = TYPES[type];
+  function certificate(type, completedAt) {
+    const { char, nick } = TYPES[type];
+    const date = completedAt ? new Date(completedAt) : null;
+    const issued = date ? [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+      .map(value => String(value).padStart(2, '0')).join('.') : '';
+    return `
+      <div class="cert-stage">
+        <div class="certificate">
+          <div class="cert-paper">
+            <span class="cert-weed" aria-hidden="true"></span>
+            <div class="cert-title">
+              <strong lang="ja">草むしり検定証</strong>
+              <span>Weeding certificate</span>
+            </div>
+            <div class="cert-grade">
+              <strong>${type}</strong>
+              <span>${nick}</span>
+            </div>
+            <div class="cert-person">
+              ${badge(char)}
+              <h1 class="res-name" tabindex="-1">${CHARS[char].name}</h1>
+            </div>
+            <div class="cert-footer">
+              <span>Chii × MBTI</span>
+              ${issued ? `<span>${issued}</span>` : ''}
+            </div>
+            <span class="cert-stamp" lang="ja" aria-hidden="true">合格</span>
+          </div>
+        </div>
+      </div>
+      <p class="cert-hint">Move your pointer or drag across the card to tilt it.</p>`;
+  }
+
+  function enableTilt(stage) {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const card = stage.querySelector('.certificate');
+    function reset() {
+      card.removeAttribute('style');
+    }
+    function tilt(event) {
+      if (motion.matches || !event.isPrimary) return reset();
+      const bounds = stage.getBoundingClientRect();
+      const normalize = value => Math.max(-1, Math.min(1, value * 2 - 1));
+      const x = normalize((event.clientX - bounds.left) / bounds.width);
+      const y = normalize((event.clientY - bounds.top) / bounds.height);
+      card.style.setProperty('--pitch', `${-y * 6}deg`);
+      card.style.setProperty('--yaw', `${x * 8}deg`);
+      card.style.setProperty('--shine', `${50 + x * 44}%`);
+    }
+    stage.addEventListener('pointermove', tilt);
+    stage.addEventListener('pointerdown', tilt);
+    for (const event of ['pointerleave', 'pointercancel', 'pointerup']) {
+      stage.addEventListener(event, reset);
+    }
+  }
+
+  function renderResult({ type, counts, id, completedAt }) {
+    const { char, alt, group, conf } = TYPES[type];
     const character = CHARS[char];
     const matchingTypes = typesForChar(char).map(match => typeChip(match, match === type)).join('');
     const breakdown = counts
@@ -227,20 +283,10 @@ const views = (() => {
     result.innerHTML = `
       ${id ? '' : typesBack}
       <article class="card res rise">
-        <div class="res-hero b-${char}">
-          <div class="res-id">
-            ${badge(char, 'lg')}
-            <div class="res-type-box" data-mbti-group="${group}">
-              <div class="res-type">${type}</div>
-              <div class="res-nick">${nick}</div>
-              ${groupLabel(group)}
-            </div>
-          </div>
-          <div>
-            <div class="eyebrow">${id ? 'Your Chiikawa match' : 'Character match'}</div>
-            <h1 class="res-name" tabindex="-1">${character.name}</h1>
-            <div class="res-jp">${character.jp}</div>
-          </div>
+        <div class="res-hero cert-hero b-${char}">
+          <div class="eyebrow">${id ? 'Your Chiikawa match' : 'Character match'}</div>
+          ${certificate(type, completedAt)}
+          <div class="row"><span class="res-jp">${character.jp}</span> ${groupLabel(group)}</div>
           <p class="res-blurb">${character.blurb}</p>
           ${id ? '' : `<a class="wiki-link" href="${wikiUrl(char)}" target="_blank" rel="noopener noreferrer">View character on Fandom</a>`}
         </div>
@@ -286,6 +332,7 @@ const views = (() => {
       result.dataset.resultId = id;
     }
     localize(result);
+    enableTilt(result.querySelector('.cert-stage'));
   }
 
   function copyResult() {

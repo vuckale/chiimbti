@@ -1,4 +1,7 @@
 const japaneseTranslations = {
+  "View certificate": "検定証を見る",
+  "Weeding certificate": "MBTI診断結果",
+  "Move your pointer or drag across the card to tilt it.": "カードの上でマウスを動かすか、指でなぞるとカードが傾きます。",
   "Chiikawa MBTI quiz FAQ": "ちいかわMBTI診断のよくある質問",
   "This fan quiz pairs 16 personality types with eight Chiikawa characters. Two friends can get the same character for different reasons.": "このファン診断では、16の性格タイプを8人のちいかわキャラクターに当てはめています。友だちと同じキャラクターになっても、似ているところは違うかもしれません。",
   "How does the quiz work?": "どうやってタイプが決まるの？",
@@ -327,7 +330,6 @@ const japaneseTranslations = {
   "Results are not definitive.": "結果は絶対的なものではありません。",
   "Different questionnaires or a different day can lead to a different result. Treat this quiz as entertainment and self-reflection, not a validated assessment.": "質問票や受ける日が違えば、結果が変わることもあります。この診断は検証済みの心理検査ではなく、娯楽や自己理解のきっかけとして楽しんでください。",
   "This website is an unofficial fan project and is not affiliated with, endorsed by, or sponsored by the Myers-Briggs Company or the official Chiikawa brand.": "このサイトは非公式のファンプロジェクトです。The Myers-Briggs Companyやちいかわ公式とは関係がなく、公認・協賛を受けているものでもありません。",
-  "Chiikawa × MBTI Personality Test": "ちいかわ × MBTI 性格診断",
-  "Find your Chiikawa match with this unofficial 20- or 36-question MBTI fan quiz and explore all 16 personality types.": "全20問または全36問の非公式ちいかわMBTI診断。相性のよいキャラクターを見つけて、16タイプの特徴を楽しく学べます。",
-  "Find your MBTI-inspired Chiikawa character match and explore all 16 types. An unofficial fan interpretation.": "MBTIをヒントに、あなたにぴったりなちいかわキャラクターを見つけよう。全16タイプを紹介する非公式ファン診断です。"
+  "Chiikawa MBTI Test – Which Character Are You?": "ちいかわMBTI診断｜あなたはどのキャラクター？",
+  "Take the free Chiikawa MBTI quiz to find your character match in 20 or 36 questions. Explore all 16 personality types and compare results with friends.": "全20問または全36問の無料ちいかわMBTI診断。あなたに似ているキャラクターを見つけて、16タイプの特徴や友だちとの相性をチェックしてみよう。非公式のファン診断です。",
 };

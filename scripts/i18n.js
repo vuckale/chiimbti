@@ -61,7 +61,7 @@ const i18n = (() => {
       times.forEach(time => time.textContent = formatter.format(new Date(time.dateTime)));
     }
   }
-  const metaOriginal = [...document.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"]')].map(el=>[el,source(el.content)]);
+  const metaOriginal = [...document.querySelectorAll('meta[name="description"]')].map(el=>[el,source(el.content)]);
   const titleOriginal = source(document.title);
   function applyLanguage(){
     document.documentElement.lang = lang;

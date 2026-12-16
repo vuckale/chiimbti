@@ -7,10 +7,10 @@ process.chdir(fileURLToPath(new URL('../', import.meta.url)));
 const read = path => readFileSync(path, 'utf8');
 // Load the site's classic scripts together. Only the markup helpers run at build time.
 const sources = ['seo', 'character-data', 'locales/ja', 'i18n', 'compatibility-data', 'compatibility', 'portraits', 'views'];
-const { characterData, compatibilityData, portraits, views, quizSchema, ja, translate } = runInNewContext(
+const { characterData, compatibilityData, portraits, views, socialMetadata, quizSchema, ja, translate } = runInNewContext(
   sources.map(name => read(`scripts/${name}.js`)).join('\n') +
-  '\n({ characterData, compatibilityData, portraits, views, quizSchema, ja: japaneseTranslations, translate: i18n.translate })',
-  { document: { addEventListener() {}, documentElement: { lang: 'ja' }, querySelectorAll: () => [] }, quizData: {}, URLSearchParams }
+  '\n({ characterData, compatibilityData, portraits, views, socialMetadata, quizSchema, ja: japaneseTranslations, translate: i18n.translate })',
+  { document: { addEventListener() {}, documentElement: { lang: 'ja' }, querySelectorAll: () => [] }, quizData: {}, URL, URLSearchParams }
 );
 const { CHARS, TYPES, HARD, CONF_LABEL, typesForChar, primaryTypeForChar } = characterData;
 const attr = text => text.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
@@ -111,9 +111,12 @@ function publish(file, html) {
       }
     };
   }
+  const social = Object.entries(socialMetadata(siteRoot, url, lang, name, description))
+    .map(([key, value]) => `  <meta ${key.startsWith('og:') ? 'property' : 'name'}="${key}" content="${attr(value)}">`)
+    .join('\n');
   const json = JSON.stringify(schema, null, 2).replaceAll('<', '\\u003c');
   output(file, html.replace('  <!-- locales:end -->', () =>
-    `  <script type="application/ld+json">\n${json}\n  </script>\n  <!-- locales:end -->`));
+    `${social}\n  <script type="application/ld+json">\n${json}\n  </script>\n  <!-- locales:end -->`));
 }
 
 const homepage = home.replace(directoryPattern, directory);
@@ -139,8 +142,7 @@ function page(path, title, description, titleJa, descriptionJa, article) {
   for (const [lang, heading, summary] of [['en', title, description], ['ja', titleJa, descriptionJa]]) {
     const result = localized(html, path + '/', lang)
       .replace(/<title>.*<\/title>/, `<title>${heading}</title>`)
-      .replace(/(<meta (?:name="description"|property="og:description")) content="[^"]*"/g, `$1 content="${attr(summary)}"`)
-      .replace(/(<meta property="og:title") content="[^"]*"/, `$1 content="${attr(heading)}"`);
+      .replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${attr(summary)}"`);
     publish(`${lang === 'ja' ? 'ja/' : ''}${path}/index.html`, result);
   }
 }
