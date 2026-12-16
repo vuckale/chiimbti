@@ -16,7 +16,7 @@ const views = (() => {
 
   function savedResultActions(id) {
     return `<div class="row">
-      <button class="btn ghost" type="button" data-view-result="${id}">View certificate</button>
+      <button class="btn ghost" type="button" data-view-result="${id}">View card</button>
       ${removeResultButton(id)}
     </div>`;
   }
@@ -215,39 +215,6 @@ const views = (() => {
     `;
   }
 
-  function certificate(type, completedAt) {
-    const { char, nick } = TYPES[type];
-    const date = completedAt ? new Date(completedAt) : null;
-    const issued = date ? [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-      .map(value => String(value).padStart(2, '0')).join('.') : '';
-    return `
-      <div class="cert-stage">
-        <div class="certificate">
-          <div class="cert-paper">
-            <span class="cert-weed" aria-hidden="true"></span>
-            <div class="cert-title">
-              <strong lang="ja">草むしり検定証</strong>
-              <span>Weeding certificate</span>
-            </div>
-            <div class="cert-grade">
-              <strong>${type}</strong>
-              <span>${nick}</span>
-            </div>
-            <div class="cert-person">
-              ${badge(char)}
-              <h1 class="res-name" tabindex="-1">${CHARS[char].name}</h1>
-            </div>
-            <div class="cert-footer">
-              <span>Chii × MBTI</span>
-              ${issued ? `<span>${issued}</span>` : ''}
-            </div>
-            <span class="cert-stamp" lang="ja" aria-hidden="true">合格</span>
-          </div>
-        </div>
-      </div>
-      <p class="cert-hint">Move your pointer or drag across the card to tilt it.</p>`;
-  }
-
   function enableTilt(stage) {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const card = stage.querySelector('.certificate');
@@ -285,8 +252,24 @@ const views = (() => {
       <article class="card res rise">
         <div class="res-hero cert-hero b-${char}">
           <div class="eyebrow">${id ? 'Your Chiikawa match' : 'Character match'}</div>
-          ${certificate(type, completedAt)}
-          <div class="row"><span class="res-jp">${character.jp}</span> ${groupLabel(group)}</div>
+          <div class="cert-stage">
+            <div class="certificate">
+              <canvas width="1600" height="976" role="img"></canvas>
+            </div>
+          </div>
+          <p class="cert-hint">Move your pointer or drag across the card to tilt it.</p>
+          <div class="cert-tools">
+            <label>
+              <span>Name on card (optional)</span>
+              <input type="text" maxlength="18" dir="auto" autocomplete="off" spellcheck="false">
+            </label>
+            <div class="row">
+              <button type="button" class="btn" data-card-action="share">Share card</button>
+              <button type="button" class="btn ghost" data-card-action="save">Save PNG</button>
+            </div>
+            <p class="status" role="status"></p>
+          </div>
+          <div class="row"><h1 class="res-name" tabindex="-1">${character.name}</h1><span class="res-jp">${character.jp}</span> ${groupLabel(group)}</div>
           <p class="res-blurb">${character.blurb}</p>
           ${id ? '' : `<a class="wiki-link" href="${wikiUrl(char)}" target="_blank" rel="noopener noreferrer">View character on Fandom</a>`}
         </div>
@@ -333,6 +316,7 @@ const views = (() => {
     }
     localize(result);
     enableTilt(result.querySelector('.cert-stage'));
+    resultCard.mount(result, type, completedAt);
   }
 
   function copyResult() {

@@ -36,6 +36,7 @@
     document.querySelector('link[rel="canonical"]').href =
       document.querySelector(`link[hreflang="${lang}"]`).href;
     refreshQuizSchema();
+    resultCard.refresh();
     compatibilityView.refreshLanguage();
     const detail = typeDetail();
     if (detail?.key === 'type') views.renderProfile(detail.type);

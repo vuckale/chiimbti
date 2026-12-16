@@ -35,3 +35,9 @@ The generator uses only Node.js built-ins. Deploy the files as-is on a static ho
 The same generator creates `sitemap.xml`, a sitemap directive in `robots.txt`, and JSON-LD for every page. The sitemap lists the English and Japanese canonical URLs. The homepage data describes the quiz and its visible FAQ. Profile pages describe the subject and breadcrumb trail. After changing FAQ copy or the public site URL, regenerate and commit these files with the HTML.
 
 On GitHub Pages the project lives under `/chiimbti/`. Google reads robots.txt at the host root, so the project's copy only takes effect when deployed at a domain root. To request indexing of the test deployment, submit `https://vuckale.github.io/chiimbti/sitemap.xml` in the verified property's Google Search Console Sitemaps report. For a production launch, use the regenerated sitemap on the production domain.
+
+## Personalized result cards
+
+The quiz draws a 1600 × 976 PNG in the browser. The optional name stays on the current card and is included in the exported image. Quiz history and shared URLs omit it. Share card uses the device share sheet for PNG files when available, then falls back to copying the image or downloading it. Save PNG always requests a download. Serve the site over localhost or HTTPS for image export and sharing.
+
+The eight source portraits in `assets/portraits/` come from the [official anime character page](https://www.anime-chiikawa.jp/chara.html) (© Nagano / Chiikawa rights holders). The filenames correspond to the existing fallback URLs in `scripts/portraits.js`. Serving these files from the same origin allows local canvas export. The cards are unofficial fan art. Rakko, Furuhonya and Momonga have themed fan cards instead of in-story licenses.
