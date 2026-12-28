@@ -61,7 +61,7 @@ function localized(html, path, lang) {
   html = html.replace(localePattern, metadata)
     .replace(/<a data-lang="(en|ja)" [^>]+>/g, (_, code) =>
       `<a data-lang="${code}" lang="${code}" aria-current="${lang === code ? 'page' : 'false'}" href="${relative(code)}">`)
-    .replace(/(src|href|data-dark)="(scripts|styles|assets)\//g, `$1="${root}$2/`);
+    .replace(/(src|href|data-dark)="(scripts|styles|assets|manga-locked)\//g, `$1="${root}$2/`);
   if (lang === 'en') return html;
   return html.replace('<html lang="en">', '<html lang="ja">')
     .replace(/>([^<>]+)</g, (_, text) => {

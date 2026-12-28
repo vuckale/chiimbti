@@ -30,6 +30,10 @@
     }
   }
 
+  // Keep the full address, because switching language changes the page's folder.
+  const manga = $('.tabs .english-only');
+  manga.href = manga.href;
+
   function switchLanguage(lang) {
     setLanguage(lang);
     if (location.protocol === 'file:') updateFileLinks();
