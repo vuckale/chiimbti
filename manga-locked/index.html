@@ -13,7 +13,7 @@
 <form id="f"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required autofocus><button id="b">Open</button><p id="m" role="alert"></p></form>
 <script>
 {
-const C = {"salt":"F8zhdi2iqX07+A4/HWJ+Dw==","rounds":1000000,"key":"fAJ9+JGq1VHCBGH3ii5qIsk/vDgOgvZ4D9Mf/tNV+ZK3zB6N1Ifefk82XilRU66A1b3WQpnEfA29K9BS","start":"5bce19b85509e66187c53c2b4fb78351c7730bf7"}, $ = id => document.getElementById(id), say = t => { $('m').textContent = t; };
+const C = {"salt":"F8zhdi2iqX07+A4/HWJ+Dw==","rounds":1000000,"key":"fAJ9+JGq1VHCBGH3ii5qIsk/vDgOgvZ4D9Mf/tNV+ZK3zB6N1Ifefk82XilRU66A1b3WQpnEfA29K9BS","start":"4431af0eba8c8162b5fbf7f0917d77e57dc29926"}, $ = id => document.getElementById(id), say = t => { $('m').textContent = t; };
 const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), text = s => new TextEncoder().encode(s);
 const open = (key, data, name) => crypto.subtle.decrypt({name: 'AES-GCM', iv: data.subarray(0, 12), additionalData: text(name)}, key, data.subarray(12));
 const get = async id => { const r = await fetch('d/' + id); if (!r.ok) throw new Error('missing'); return new Uint8Array(await r.arrayBuffer()); };
